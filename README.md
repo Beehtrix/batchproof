@@ -12,9 +12,15 @@ Press Play shift to follow the five machines, or scrub to a specific minute. Sel
 
 The public app computes in a browser worker. Edits live in memory until reset or reload. Use Scenarios to save named plans in this browser, compare recovery results or import a JSON export. Each saved plan contains the order book and outage. Reopening recalculates the schedules. The studio supports same-day times through 23:59. Customer names appear in local saves and exports.
 
-## Local server and automation
+## Choose a recovery goal
+
+All goals start with the same pre-outage plan. **Priority delay** minimizes weighted minutes late. **Most on time** minimizes missed deadlines first, so an individual order may wait longer. **Keep machines** keeps every operation on its assigned machine and allows resequencing. In the simulated demo, switching from priority delay to most on time increases on-time orders from four to seven and increases total delay from 55 to 155 minutes. Use the scenario library to compare your own trade-offs.
 
 Open **Dispatch** to review the recovery plan by machine. Filter to changed operations or machine moves, trace a job on the timeline, or print the filtered queues. Interrupted operations include their pause and resume times. The listed processing minutes exclude downtime.
+
+## Local server and automation
+
+The optional top-level JSON field `policy` accepts `priority` (default), `deadlines` or `fixed`. Earlier exports default to priority delay.
 
 Run `node server.mjs` with Node 22+ and open http://127.0.0.1:8787. The local server serves the board, GET /health and POST /api/plan. The GitHub Pages deployment serves the browser app only.
 
@@ -52,6 +58,6 @@ The repair buffer gives the extra downtime each on-time order can absorb with as
 
 Time is integer minutes from shift start. Each order flows through printing, finishing and packing. Parallel machines in a stage are interchangeable. Each machine runs one operation at a time. A breakdown pauses a running operation and it resumes on the same machine. Earlier starts are frozen.
 
-The solver explores different dispatch sequences and machine assignments using bounded beam search. It prioritizes weighted minutes late, then missed deadlines, reassignment count and makespan. Replaying the original queues supplies a feasible fallback. Results are heuristic. Setup, material availability, staffing and shift breaks are outside this model.
+The solver explores different dispatch sequences and machine assignments using bounded beam search. Its default objective prioritizes weighted minutes late, then missed deadlines, reassignment count and makespan. Replaying the original queues supplies a feasible fallback. Results are heuristic. Setup, material availability, staffing and shift breaks are outside this model.
 
 Run `node --test` on Node 22+.

@@ -1,4 +1,4 @@
-import { validate, machines } from "./solver.mjs";
+import { validate, machines, policies } from "./solver.mjs";
 const $ = (id) => document.getElementById(id);
 const prefix = "batchproof.scenario.";
 function append(parent, tag, text) {
@@ -8,7 +8,7 @@ function append(parent, tag, text) {
   return item;
 }
 export function inputs(data) {
-  validate(data?.orders, data?.outage);
+  validate(data?.orders, data?.outage, data?.policy);
   const { machine, start, duration } = data.outage;
   if (start >= 960 || data.orders.some((o) => o.due >= 960))
     throw Error("The studio accepts same-day times through 23:59.");
@@ -19,7 +19,11 @@ export function inputs(data) {
     due,
     weight,
   }));
-  return { orders, outage: { machine, start, duration } };
+  return {
+    orders,
+    outage: { machine, start, duration },
+    policy: data.policy ?? "priority",
+  };
 }
 export function setupLibrary(getReport, load, clock) {
   const dialog = $("vault"),
@@ -55,6 +59,7 @@ export function setupLibrary(getReport, load, clock) {
         append(head, "th", name);
       const body = table.createTBody();
       for (const [label, value] of [
+        ["Goal", (r) => policies[r.policy]],
         ["Orders", (r) => r.orders.length],
         ["On time", (r) => r.orders.length - r.recovery.late],
         ["Total delay", (r) => r.recovery.minutes + " min"],
