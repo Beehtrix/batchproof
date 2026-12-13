@@ -23,6 +23,7 @@ function pause() {
   play.setAttribute("aria-pressed", "false");
   floor.classList.remove("playing");
 }
+byId("dispatchTab").addEventListener("click", pause);
 function paint() {
   const { plan, outage, orders, clock, colors } = current;
   const time = Math.floor(position);

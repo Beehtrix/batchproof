@@ -2,6 +2,7 @@ import { machines, demo } from "./solver.mjs";
 import { playback } from "./playback.mjs";
 import { setupLibrary } from "./library.mjs";
 import { setupStress } from "./stress.mjs";
+import { setupDispatch } from "./dispatch.mjs";
 const $ = (id) => document.getElementById(id);
 const modal = document.querySelector("dialog");
 const colors = [
@@ -35,6 +36,12 @@ let report,
   worker,
   sequence = 112;
 machines.forEach((name, i) => $("machine").add(new Option(name, i)));
+const refreshDispatch = setupDispatch(clock, (job) => {
+  selected = job;
+  view = "recovery";
+  draw();
+  $("chart").scrollIntoView({ block: "center" });
+});
 const resetStress = setupStress(
   () => report,
   clock,
@@ -48,6 +55,7 @@ const resetStress = setupStress(
 function run(orders) {
   if (!$("scenario").reportValidity()) return;
   resetStress();
+  $("dispatchTab").disabled = true;
   const outage = {
     machine: +$("machine").value,
     start: minutes($("start").value),
@@ -60,6 +68,7 @@ function run(orders) {
   for (const control of $("scenario").elements) control.disabled = true;
   function finish(message) {
     $("testShift").disabled = !report;
+    $("dispatchTab").disabled = !report;
     for (const control of $("scenario").elements) control.disabled = false;
     $("message").textContent = message;
     $("library").disabled = $("export").disabled = $("edit").disabled = !report;
@@ -68,6 +77,7 @@ function run(orders) {
   worker.onmessage = ({ data }) => {
     if (data.error) return finish(data.error);
     report = data;
+    refreshDispatch(data);
     finish("");
     view = "recovery";
     selected = -1;
