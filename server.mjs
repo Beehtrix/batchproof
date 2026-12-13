@@ -1,7 +1,15 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { Worker } from "node:worker_threads";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath,pathToFileURL } from "node:url";
+import { telemetry } from "./telemetry.mjs";
+const standalone =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const feed = telemetry(
+  standalone
+    ? fileURLToPath(new URL("./.batchproof-feed.json", import.meta.url))
+    : undefined,
+);
 
 const files = new Map([
   ["/", "index.html"],
@@ -17,6 +25,7 @@ const files = new Map([
     "dispatch.mjs",
     "challenge.mjs",
     "offline.js",
+    "readings.mjs",
   ].map((file) => ["/" + file, file]),
 ]);
 const types = {
@@ -62,7 +71,12 @@ export const server = createServer(async (req, res) => {
   }
   if (req.method === "GET" && req.url === "/health")
     return json(200, { status: "ok" });
-  if (req.method !== "POST" || req.url !== "/api/plan")
+  if (req.method === "GET" && req.url === "/api/stream")
+    return feed.subscribe(res);
+  if (
+    req.method !== "POST" ||
+    !["/api/plan", "/api/readings"].includes(req.url)
+  )
     return json(404, { error: "Unknown route" });
   if (req.headers["content-type"]?.split(";")[0] !== "application/json")
     return json(415, { error: "Send application/json" });
@@ -84,6 +98,7 @@ export const server = createServer(async (req, res) => {
   } catch {
     return json(400, { error: "Invalid JSON" });
   }
+  if (req.url === "/api/readings") return feed.receive(data, json);
   if (active >= 2) return json(503, { error: "Planner busy. Retry shortly." });
   active++;
   try {
@@ -95,10 +110,7 @@ export const server = createServer(async (req, res) => {
     active--;
   }
 });
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
+if (standalone) {
   server.listen(8787, "127.0.0.1", () =>
     console.log("BatchProof at http://127.0.0.1:8787"),
   );
