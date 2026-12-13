@@ -3,6 +3,8 @@ import { playback } from "./playback.mjs";
 import { setupLibrary } from "./library.mjs";
 import { setupStress } from "./stress.mjs";
 import { setupDispatch } from "./dispatch.mjs";
+import { setupChallenge } from "./challenge.mjs";
+setupChallenge();
 const $ = (id) => document.getElementById(id);
 const modal = document.querySelector("dialog");
 const colors = [

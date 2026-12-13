@@ -16,6 +16,7 @@
           ><button id="dispatchTab" aria-pressed="false" disabled>
             Dispatch
           </button>
+          <button id="challengeTab" aria-haspopup="dialog">Challenge</button>
         </nav>
         <button id="reset">Reset demo</button
         ><a href="https://github.com/SurajSanap/batchproof">GitHub</a>
@@ -228,6 +229,23 @@
       <p role="status" id="feedback"></p>
       <div id="saved"></div>
       <div id="comparison"></div>
+    </dialog>
+    <dialog id="challenge" aria-labelledby="mission">
+      <div class="strip flex">
+        <h2>Shift challenge</h2>
+        <button id="exit">Close</button>
+      </div>
+      <div class="brief">
+        <small id="round"></small>
+        <h2 id="mission"></h2>
+        <p id="briefing"></p>
+      </div>
+      <div id="options"></div>
+      <p id="verdict" role="status"></p>
+      <div class="strip flex">
+        <b id="score"></b
+        ><button class="primary" id="next" disabled>Next round</button>
+      </div>
     </dialog>
     <script type="module" src="app.mjs"></script>
   </body>

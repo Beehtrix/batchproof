@@ -14,6 +14,8 @@ The public app computes in a browser worker. Edits live in memory until reset or
 
 ## Choose a recovery goal
 
+Try **Challenge** to practice three dispatch decisions. Each round runs the demo through all three scheduling policies and assigns illustrative costs to lateness and machine moves. Choose a plan to reveal the arithmetic and the lowest-cost option. This exercise runs separately from your order book.
+
 All goals start with the same pre-outage plan. **Priority delay** minimizes weighted minutes late. **Most on time** minimizes missed deadlines first, so an individual order may wait longer. **Keep machines** keeps every operation on its assigned machine and allows resequencing. In the simulated demo, switching from priority delay to most on time increases on-time orders from four to seven and increases total delay from 55 to 155 minutes. Use the scenario library to compare your own trade-offs.
 
 Open **Dispatch** to review the recovery plan by machine. Filter to changed operations or machine moves, trace a job on the timeline, or print the filtered queues. Interrupted operations include their pause and resume times. The listed processing minutes exclude downtime.
