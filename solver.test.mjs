@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { solve, demo } from "./docs/solver.mjs";
+
+for (let machine = 0; machine < 5; machine++) {
+  test("feasible recovery on machine " + machine, () => {
+    const outage = { machine, start: 65, duration: 100 };
+    const { baseline, disrupted, recovery } = solve(demo, outage);
+    assert.ok(recovery.penalty <= disrupted.penalty);
+    for (const plan of [disrupted, recovery]) {
+      assert.equal(plan.ops.length, demo.length * 3);
+      for (const op of plan.ops) {
+        assert.equal(Math.floor(op.machine / 2), op.step);
+        const prior = plan.ops.find(
+          (p) => p.job === op.job && p.step === op.step - 1,
+        );
+        assert.ok(op.start >= (prior?.end ?? 0));
+        const paused = op.machine === machine && op.start < 65 && op.end > 65;
+        if (op.machine === machine) assert.ok(op.start < 65 || op.start >= 165);
+        assert.equal(
+          op.end - op.start,
+          demo[op.job].times[op.step] + (paused ? 100 : 0),
+        );
+        assert.ok(
+          !plan.ops.some(
+            (p) =>
+              p !== op &&
+              p.machine === op.machine &&
+              p.start < op.end &&
+              op.start < p.end,
+          ),
+        );
+      }
+      for (const old of baseline.ops.filter((p) => p.start < 65)) {
+        const op = plan.ops.find(
+          (p) => p.job === old.job && p.step === old.step,
+        );
+        assert.equal(op.start, old.start);
+        assert.equal(op.machine, old.machine);
+      }
+    }
+  });
+}
+test("reject duplicate IDs", () =>
+  assert.throws(() => solve([demo[0], demo[0]], {}), /unique/));
