@@ -1,4 +1,5 @@
 import { machines, demo } from "./solver.mjs";
+import { playback } from "./playback.mjs";
 const $ = (id) => document.getElementById(id);
 const modal = document.querySelector("dialog");
 const colors = [
@@ -153,6 +154,18 @@ function draw() {
           )
           .join(" / ");
   $("clear").hidden = selected < 0;
+  $("watch").textContent = document.querySelector(
+    "[data-plan][aria-pressed=true]",
+  ).textContent;
+  playback({
+    orders,
+    plan,
+    outage: view === "baseline" ? null : outage,
+    clock,
+    colors,
+    horizon,
+    choose,
+  });
 }
 function render() {
   const { orders, recovery: r, disrupted: d } = report;
