@@ -84,6 +84,23 @@ For condition monitoring, send two additional fields on running observations. Us
 
 POST `/api/maintenance` accepts the same `orders` and optional `policy` as the planner. Replace `outage` with `"options": {"machine": 0, "duration": 30, "earliest": 25, "latest": 180}`. Both bounds refer to the start minute, inclusive. The solver excludes starts during an operation already underway on that machine. It ranks up to 13 feasible starts (7 for over 10 orders), prioritizing boundaries and idle gaps. The response reports `feasibleCount`, `sampled` and ranked `windows`. Each window can be used as the outage for a new shift simulation.
 
+## Bearing research benchmark
+
+The research replay uses all 15 accelerated XJTU-SY bearing tests. Each model learns from 14 complete bearings and is evaluated on the remaining bearing. Across the 15 folds there are 9,066 evaluation points. The target is minutes until the recorded test endpoint, capped at 90. This experiment does not establish a lifetime model for printing machinery.
+
+The first ten RMS readings on each axis define a baseline median. From minute ten onward we take the greater of the two trailing five-sample median ratios, rounded to hundredths. Two monotone regressions fit the capped remaining time and the share of observations ending within 30 minutes. Training weights each observation equally. The terminal sample is excluded from training and scoring. A warning requires three consecutive scores of at least 50%. Each run is counted once, at its first warning.
+
+| Held-out evaluation | Model | Training-median baseline |
+| --- | ---: | ---: |
+| Mean absolute error, equal weight per bearing | 19.3 min | 25.1 min |
+| Mean absolute error, equal weight per observation | 7.8 min | 6.3 min |
+
+The long runs dominate the second measure, where the constant forecast wins. Five first warnings fell within the final 30 minutes, four came earlier and six never triggered. All 15 tests reached an endpoint, so these results cannot measure a false alarm rate on continuously healthy equipment.
+
+To reproduce the fit, download the [pinned feature table](https://raw.githubusercontent.com/bhavjeetsinghh/bearing-early-warning-transfer/85b244f6e39668836a9bd1f601b5ff2cd1f439d9/data/xjtu_features.csv) outside the checkout and run `node research/train.mjs path/to/xjtu_features.csv`. The script checks the SHA-256 digest. The generated asset contains rounded indicators, fitted curves and validation summaries. The test suite refits each fold using the other bearings.
+
+Sources include the [XJTU-SY data authors](https://github.com/WangBiaoXJTU/xjtu-sy-bearing-datasets), Biao Wang, Yaguo Lei, Naipeng Li and Ningbo Li, [A Hybrid Prognostics Approach for Estimating Remaining Useful Life of Rolling Element Bearings](https://doi.org/10.1109/TR.2018.2882682), IEEE Transactions on Reliability 69(1), 401–412 (2020), and [Bhavjeet Singh’s processed features](https://github.com/bhavjeetsinghh/bearing-early-warning-transfer). The use of a past-only baseline draws on [causal degradation research](https://www.mdpi.com/2075-1702/14/9/1030).
+
 ## When repairs run long
 
 Adjust **Repair overrun** to explore uncertainty with the selected recovery queues held fixed. The model gives equal probability to each whole-minute extension from zero to the slider maximum. It propagates remaining slack through job and machine dependencies, then calculates expected total lateness and missed deadlines. For example, a 30-minute buffer with a maximum 60-minute overrun gives 30 late outcomes among 61 possible extensions. These are conditional simulations based on the chosen range. They use no historical repair data.
