@@ -12,3 +12,5 @@ jobs:
           node-version: 22
       - run: node --test
       - run: node --check docs/app.mjs
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.66.0
+      - run: node checks/browser.cjs
