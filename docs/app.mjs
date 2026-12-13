@@ -1,5 +1,6 @@
 import { machines, demo } from "./solver.mjs";
 import { playback } from "./playback.mjs";
+import { setupLibrary } from "./library.mjs";
 const $ = (id) => document.getElementById(id);
 const modal = document.querySelector("dialog");
 const colors = [
@@ -43,12 +44,12 @@ function run(orders) {
   worker?.terminate();
   worker = new Worker("./worker.mjs", { type: "module" });
   $("message").textContent = "Calculating schedules…";
-  $("export").disabled = $("edit").disabled = true;
+  $("library").disabled = $("export").disabled = $("edit").disabled = true;
   for (const control of $("scenario").elements) control.disabled = true;
   function finish(message) {
     for (const control of $("scenario").elements) control.disabled = false;
     $("message").textContent = message;
-    $("export").disabled = $("edit").disabled = !report;
+    $("library").disabled = $("export").disabled = $("edit").disabled = !report;
   }
   worker.onerror = () => finish("Could not load the planner. Reload to retry.");
   worker.onmessage = ({ data }) => {
@@ -292,7 +293,9 @@ function editRow(order) {
   };
   limits();
 }
-$("add").onclick = () =>
+$("add").onclick = () => {
+  const ids = new Set(Array.from($("editor").rows, (row) => row.dataset.id));
+  while (ids.has("BP-" + sequence)) sequence++;
   editRow({
     id: "BP-" + sequence++,
     name: "",
@@ -300,6 +303,7 @@ $("add").onclick = () =>
     due: 300,
     weight: 1,
   });
+};
 $("edit").onclick = () => {
   if (!$("scenario").reportValidity()) return;
   $("editor").replaceChildren();
@@ -323,4 +327,14 @@ $("orders").onsubmit = (e) => {
   run(orders);
 };
 $("edit").disabled = $("export").disabled = true;
+setupLibrary(
+  () => report,
+  ({ orders, outage }) => {
+    $("machine").value = outage.machine;
+    $("duration").value = outage.duration;
+    $("start").value = clock(outage.start);
+    run(orders);
+  },
+  clock,
+);
 run(demo);

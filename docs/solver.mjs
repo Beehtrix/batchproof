@@ -23,7 +23,7 @@ export const demo = [
   weight,
 }));
 
-function validate(orders, outage) {
+export function validate(orders, outage) {
   const valid = (n, min = 1, max = 1440) =>
     Number.isInteger(n) && n >= min && n <= max;
   if (!Array.isArray(orders) || !valid(orders.length, 1, 20))

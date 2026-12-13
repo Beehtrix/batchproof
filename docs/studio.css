@@ -434,3 +434,39 @@ article:nth-child(4) {
     transition: none !important;
   }
 }
+#vault {
+  width: min(790px, 95%);
+  padding-bottom: 18px;
+}
+#nickname {
+  width: auto;
+  flex: 1;
+  min-width: 150px;
+}
+#saved .strip {
+  border-top: 1px solid var(--line);
+  padding: 14px 24px;
+}
+#saved .strip div {
+  margin-right: auto;
+  display: grid;
+  overflow-wrap: anywhere;
+}
+#saved .strip span {
+  margin-top: 4px;
+}
+#comparison {
+  overflow: auto;
+}
+#feedback {
+  color: var(--green);
+}
+#vault input[hidden] {
+  display: none;
+}
+.activity {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

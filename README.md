@@ -8,7 +8,9 @@ A scheduling and disruption recovery workbench for small print shops. When a pre
 
 The demo starts with a two-hour Press A outage at 08:30. Switch between Original, Keep queues and Recovery to inspect the impact. Select a colored operation to trace its order. Edit orders to change processing times, deadlines or priorities. Replan after changing downtime. Summary cards and commitments always compare recovery with queue replay.
 
-The public app computes in a browser worker. Edits live in memory until reset or reload. Export a JSON plan to keep the inputs and all three schedules. Customer names appear in exports.
+Press Play shift to follow the five machines, or scrub to a specific minute. Select a working machine to trace its order, an offline machine to jump to restart, or an idle machine to find its next job. The schedule tabs also change playback. Normal speed advances ten simulated minutes per second.
+
+The public app computes in a browser worker. Edits live in memory until reset or reload. Use Scenarios to save named plans in this browser, compare recovery results or import a JSON export. Each saved plan contains the order book and outage. Reopening recalculates the schedules. The studio supports same-day times through 23:59. Customer names appear in local saves and exports.
 
 ## Local server and automation
 
