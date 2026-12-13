@@ -80,11 +80,19 @@ The design uses source timestamps and quality inspired by [OPC UA DataValue](htt
 
 ## Planning preventive maintenance
 
+Open [Machine health](https://surajsanap.github.io/batchproof/#maintenance). The rising example simulates Press A from 08:10 to 08:25. At the example limit of 3.8 mm/s it projects a crossing at 08:45. Select **Compare starts** and apply the 08:35 maintenance stop to Studio. This uses the displayed order book and its original no-outage schedule. One stop can be simulated at a time.
+
+Choose **Import CSV** for a historical replay. Use the [sample file](docs/sample-vibration.csv) format with 2–90 rows, a header of `shiftMinute,vibration`, strictly increasing shift minutes and positive RMS vibration velocity in mm/s. Choose **Local gateway** on the Node server for streaming data. Set the appropriate service limit for your operating conditions. The example limit is synthetic. A single spike, a sustained rise and an already crossed limit have different outcomes.
+
+The trend model uses the first eight comparable readings for the baseline. The elevation threshold adds the larger of 4.5 median absolute deviations and 10% of baseline. A projection requires three elevated readings, a consistent upward Theil–Sen slope over the last eight readings and sufficient rise relative to residual noise. Projections extend at most four recent window lengths or 240 minutes, whichever is shorter. Two consecutive readings at the limit pause the window search. The estimate concerns a user-specified threshold under continued load. No measured press failure times were available.
+
 For condition monitoring, send two additional fields on running observations. Use `vibration` for positive RMS vibration velocity in mm/s and `shiftMinute` for elapsed whole minutes since 08:00 (0–959). Use comparable measurements at a consistent load, location and cadence. The gateway keeps up to 90 consecutive samples per machine. An idle, stopped, unmeasured or unreliable reading clears the series. A shift clock rollback or a gap over two minutes starts a new series. Existing state-only senders continue to work.
 
 POST `/api/maintenance` accepts the same `orders` and optional `policy` as the planner. Replace `outage` with `"options": {"machine": 0, "duration": 30, "earliest": 25, "latest": 180}`. Both bounds refer to the start minute, inclusive. The solver excludes starts during an operation already underway on that machine. It ranks up to 13 feasible starts (7 for over 10 orders), prioritizing boundaries and idle gaps. The response reports `feasibleCount`, `sampled` and ranked `windows`. Each window can be used as the outage for a new shift simulation.
 
 ## Bearing research benchmark
+
+In the [Bearing lab](https://surajsanap.github.io/batchproof/#bearing-lab), scrub the time axis to compare each forecast with the observed outcome. Try Bearing 1.2 for a warning 20 minutes before the endpoint, Bearing 2.2 for an early warning and Bearing 1.1 for a miss.
 
 The research replay uses all 15 accelerated XJTU-SY bearing tests. Each model learns from 14 complete bearings and is evaluated on the remaining bearing. Across the 15 folds there are 9,066 evaluation points. The target is minutes until the recorded test endpoint, capped at 90. This experiment does not establish a lifetime model for printing machinery.
 

@@ -1,5 +1,84 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+
+async function verifyMaintenance(page, url) {
+  const click = (selector) => page.locator(selector).first().click();
+  const text = (selector) => page.locator(selector).innerText();
+  await click("#healthTab");
+  assert.equal(await text("#eta"), "20 min");
+  await page.fill("#latest", "08:31");
+  await click("#rank");
+  await page.waitForFunction(() =>
+    document.querySelector("#windowStatus").textContent.includes("interrupt"),
+  );
+  await page.fill("#latest", "08:45");
+  await click("#rank");
+  await click(".windowRow button");
+  await page.waitForSelector("#dispatchTab:enabled");
+  assert.equal(await page.inputValue("#start"), "08:35");
+  assert.equal(await text("#stopKind"), "Planned maintenance");
+  await click("#healthTab");
+  await page.selectOption("#inputSource", "spike");
+  assert.equal(await text("#eta"), "No estimate");
+  await page.setInputFiles(
+    "#sensorFile",
+    join(__dirname, "../docs/sample-vibration.csv"),
+  );
+  await page.waitForFunction(
+    () => document.querySelector("#inputSource").value === "csv",
+  );
+  assert.equal(await page.inputValue("#vLimit"), "");
+  await page.fill("#vLimit", "3");
+  assert.equal(await text("#eta"), "12 min");
+  await page.fill("#vLimit", "1.5");
+  assert.equal(await page.isDisabled("#rank"), true);
+  if (new URL(url).hostname === "127.0.0.1") {
+    const current = Date.now() - 1000;
+    const rows = readFileSync(
+      join(__dirname, "../docs/sample-vibration.csv"),
+      "utf8",
+    )
+      .trim()
+      .split(/\r?\n/)
+      .slice(1);
+    const post = async (data) => {
+      const response = await page.request.post(
+        new URL("/api/readings", url).href,
+        { data: { machine: 0, quality: "good", state: "running", ...data } },
+      );
+      assert.equal(response.status(), 200);
+    };
+    for (const line of rows) {
+      const [shiftMinute, vibration] = line.split(",").map(Number);
+      await post({
+        observedAt: current - (25 - shiftMinute) * 60000,
+        shiftMinute,
+        vibration,
+      });
+    }
+    await page.selectOption("#inputSource", "live");
+    await page.fill("#vLimit", "3.8");
+    await page.waitForFunction(
+      () => document.querySelector("#eta").textContent === "20 min",
+    );
+    await click("#rank");
+    await page.waitForSelector(".windowRow");
+    await post({ observedAt: Date.now(), quality: "uncertain" });
+    await page.waitForSelector(".windowRow", { state: "detached" });
+    assert.equal(await page.isDisabled("#rank"), true);
+  }
+  await click("#labView");
+  await page.waitForSelector("#labRun");
+  assert.equal(await page.inputValue("#labMinute"), "141");
+  await page.selectOption("#labRun", "Bearing1_1");
+  assert.equal(await page.isDisabled("#labJump"), true);
+  await page.selectOption("#labRun", "Bearing2_2");
+  assert.match(await text("#labAlert"), /Early warning/);
+  await click("#reset");
+  await page.waitForSelector("#healthTab:enabled");
+}
 
 async function verify(page, url) {
   const errors = [];
@@ -9,6 +88,7 @@ async function verify(page, url) {
   });
   await page.goto(url);
   await page.waitForSelector(".offline");
+  await verifyMaintenance(page, url);
   const text = (selector) => page.locator(selector).innerText();
   const click = (selector) => page.locator(selector).first().click();
   await click("#monitor > summary");
@@ -110,6 +190,12 @@ async function verify(page, url) {
   await page.context().setOffline(true);
   await page.reload();
   await page.waitForSelector(".offline");
+  await click("#healthTab");
+  assert.equal(await page.evaluate(() => document.body.scrollWidth), 375);
+  await click("#labView");
+  await page.waitForSelector("#labRun");
+  assert.equal(await page.evaluate(() => document.body.scrollWidth), 375);
+  await click("#studioTab");
   await click("#library");
   await page.getByText("Open", { exact: true }).click();
   await page.waitForSelector("#rows tr:nth-child(9)");

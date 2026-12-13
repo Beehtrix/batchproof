@@ -15,6 +15,17 @@ const files = [
   "worker.mjs",
   "monitor.mjs",
   "readings.mjs",
+  "windows.mjs",
+  "trend.mjs",
+  "lab.mjs",
+  "lab.css",
+  "bearing.mjs",
+  "benchmark.json",
+  "maintenance.css",
+  "maintenance.mjs",
+  "vibration.mjs",
+  "plot.mjs",
+  "sample-vibration.csv",
 ];
 const allowed = new Set(files.map((path) => new URL(path, scope).href));
 self.addEventListener("install", (event) => {

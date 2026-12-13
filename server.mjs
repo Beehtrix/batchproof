@@ -27,6 +27,17 @@ const files = new Map([
     "offline.js",
     "readings.mjs",
     "monitor.mjs",
+    "windows.mjs",
+    "trend.mjs",
+    "lab.mjs",
+    "lab.css",
+    "bearing.mjs",
+    "benchmark.json",
+    "maintenance.css",
+    "maintenance.mjs",
+    "vibration.mjs",
+    "plot.mjs",
+    "sample-vibration.csv",
   ].map((file) => ["/" + file, file]),
 ]);
 const types = {
@@ -34,6 +45,8 @@ const types = {
   css: "text/css",
   mjs: "text/javascript",
   js: "text/javascript",
+  json: "application/json",
+  csv: "text/csv",
 };
 let active = 0;
 
