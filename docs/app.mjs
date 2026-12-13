@@ -174,6 +174,18 @@ function render() {
   }
   draw();
   $("rows").replaceChildren();
+  const buffers = report.repairMargins.filter(Number.isFinite);
+  const limit = Math.min(...buffers);
+  const exposed = orders
+    .filter((o, i) => report.repairMargins[i] === limit)
+    .map((o) => o.name);
+  $("risk").textContent = exposed.length
+    ? "With recovery queues fixed, " +
+      exposed.join(", ") +
+      " will miss the deadline if repairs finish after " +
+      clock(report.outage.start + report.outage.duration + limit) +
+      ". Repair buffer includes idle time downstream."
+    : "No additional deadlines depend on repair time with the recovery queues fixed.";
   $("count").textContent =
     orders.length + " orders · " + r.late + " late after recovery";
   orders.forEach((o, i) => {
@@ -196,6 +208,12 @@ function render() {
       el("td", row),
       late(r) ? late(r) + " min late" : "On time",
     ).className = late(r) ? "late" : "";
+    const buffer = report.repairMargins[i];
+    el(
+      "td",
+      row,
+      late(r) ? "—" : buffer === null ? "Independent" : buffer + " min",
+    );
   });
 }
 $("tabs").onclick = (e) => {

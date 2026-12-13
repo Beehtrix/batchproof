@@ -159,6 +159,32 @@ function search(seed, context) {
     .sort(compare)[0];
 }
 
+// Each finish time under an extended outage is max(planned finish,
+// repair time + longest dependent path). Propagate that path through
+// both the job route and the machine queue in chronological order.
+function repairMargins(orders, outage, recovery) {
+  const route = orders.map(() => -Infinity);
+  const queue = machines.map(() => -Infinity);
+  const repair = outage.start + outage.duration;
+  const margins = orders.map(() => null);
+  for (const op of recovery.ops.slice().sort((a, b) => a.start - b.start)) {
+    const { job, machine, step, start, end } = op;
+    if (end <= outage.start) continue;
+    const resumed = machine === outage.machine && start < outage.start;
+    const duration = resumed ? end - repair : end - start;
+    const path = Math.max(
+      route[job],
+      queue[machine],
+      machine === outage.machine ? 0 : -Infinity,
+    );
+    route[job] = queue[machine] = path + duration;
+    if (step === 2 && end <= orders[job].due && Number.isFinite(route[job])) {
+      margins[job] = orders[job].due - repair - route[job];
+    }
+  }
+  return margins;
+}
+
 export function solve(orders, outage) {
   validate(orders, outage);
   const seed = {
@@ -191,5 +217,12 @@ export function solve(orders, outage) {
   const disrupted = { ops: replay.ops, ...metrics(replay, orders) };
   const candidate = search(resume, context);
   const recovery = compare(candidate, disrupted) < 0 ? candidate : disrupted;
-  return { orders, outage, baseline, disrupted, recovery };
+  return {
+    orders,
+    outage,
+    baseline,
+    disrupted,
+    recovery,
+    repairMargins: repairMargins(orders, outage, recovery),
+  };
 }
