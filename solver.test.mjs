@@ -2,6 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { solve, demo } from "./docs/solver.mjs";
 
+test("repair buffer counts only remaining time on a paused operation", () => {
+  const order = { ...demo[0], times: [20, 20, 20], due: 100 };
+  const outage = { machine: 4, start: 50, duration: 30 };
+  assert.deepEqual(solve([order], outage).repairMargins, [10]);
+  assert.equal(solve([order], { ...outage, duration: 40 }).recovery.late, 0);
+  assert.equal(solve([order], { ...outage, duration: 41 }).recovery.late, 1);
+  assert.deepEqual(solve([order], { ...outage, start: 60 }).repairMargins, [
+    null,
+  ]);
+});
+
 for (let machine = 0; machine < 5; machine++) {
   test("feasible recovery on machine " + machine, () => {
     const outage = { machine, start: 65, duration: 100 };

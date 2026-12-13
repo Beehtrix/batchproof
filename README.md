@@ -36,6 +36,11 @@ Supply 1–20 unique orders. Stage times and downtime range from 1 to 480 minute
 1. Build a finite-capacity scheduler and a simulator for replaying the original queues under downtime. Verify precedence, resource exclusivity and frozen work.
 2. Give dispatchers an editable order book, machine timeline, breakdown controls and plan comparison.
 3. Expose the same engine over HTTP, ship a reproducible plan export and publish the workbench with automated checks.
+4. Compute repair buffers by propagating delay through job routes and machine queues.
+
+## When repairs run long
+
+The repair buffer gives the extra downtime each on-time order can absorb with assignments and queue order fixed. A zero means one additional minute makes that order late. The solver tracks the longest path from machine restart to packing, accounting for idle time and partially completed work. In the demo, Common Goods has zero buffer and Oak & Pine has 30 minutes. In JSON, `repairMargins` follows input order. A null entry indicates an already late or independent order.
 
 ## Model
 
