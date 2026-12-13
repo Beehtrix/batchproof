@@ -14,6 +14,8 @@ The public app computes in a browser worker. Edits live in memory until reset or
 
 ## Local server and automation
 
+Open **Dispatch** to review the recovery plan by machine. Filter to changed operations or machine moves, trace a job on the timeline, or print the filtered queues. Interrupted operations include their pause and resume times. The listed processing minutes exclude downtime.
+
 Run `node server.mjs` with Node 22+ and open http://127.0.0.1:8787. The local server serves the board, GET /health and POST /api/plan. The GitHub Pages deployment serves the browser app only.
 
 Replay an exported plan from the directory containing the download.

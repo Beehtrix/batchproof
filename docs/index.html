@@ -10,8 +10,14 @@
   <body>
     <header>
       <div class="wrap flex">
-        <strong><i></i>BatchProof</strong><span>Production planner</span
-        ><button id="reset">Reset demo</button
+        <strong><i></i>BatchProof</strong>
+        <nav aria-label="Workspace">
+          <button id="studioTab" aria-pressed="true">Studio</button
+          ><button id="dispatchTab" aria-pressed="false" disabled>
+            Dispatch
+          </button>
+        </nav>
+        <button id="reset">Reset demo</button
         ><a href="https://github.com/SurajSanap/batchproof">GitHub</a>
       </div>
     </header>
@@ -136,6 +142,34 @@
         All times use a 24-hour clock.
       </footer>
     </main>
+    <section id="dispatch" class="wrap" hidden>
+      <div class="title flex">
+        <div>
+          <small>RECOVERY PLAN</small>
+          <h1>Dispatch sheet</h1>
+        </div>
+        <button id="print" class="primary">Print sheet</button>
+      </div>
+      <div class="panel strip flex" id="dispatchFilters">
+        <div>
+          <b id="summary"></b>
+          <p id="shiftDetails"></p>
+        </div>
+        <label
+          >Machine<select id="stationFilter">
+            <option value="all">All machines</option>
+          </select></label
+        >
+        <label
+          >Show<select id="changeFilter">
+            <option value="all">All operations</option>
+            <option value="changes">Schedule changes</option>
+            <option value="moves">Machine moves</option>
+          </select></label
+        >
+      </div>
+      <div id="queues"></div>
+    </section>
     <dialog>
       <form id="orders">
         <div class="flex strip">
