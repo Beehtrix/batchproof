@@ -746,3 +746,101 @@ header nav button[aria-pressed="true"] {
     grid-row: 2;
   }
 }
+#monitor summary {
+  cursor: pointer;
+  padding: 16px 22px;
+}
+#monitor summary span {
+  display: inline-block;
+  margin-left: 14px;
+  color: var(--gray);
+  font-size: 14px;
+}
+#monitor #signalStatus {
+  background: #efedff;
+  color: #513dbc;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+#monitor #signalStatus.alert {
+  background: #ffebe4;
+  color: #a73613;
+}
+.signalBody {
+  border-top: 1px solid var(--line);
+  padding: 16px 22px;
+}
+#signalInfo,
+#decision > div {
+  flex: 1;
+  min-width: 190px;
+}
+#sensors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+#sensors > div {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  background: #f4f5fa;
+  border-radius: 10px;
+  font-size: 14px;
+}
+#sensors span {
+  text-transform: capitalize;
+  color: var(--gray);
+}
+#sensors small {
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--gray);
+}
+#sensors [data-state="down"] {
+  background: #ffebe4;
+  color: #9e3513;
+}
+#sensors [data-state="running"] {
+  background: #dbf8ee;
+  color: #126049;
+}
+#sensors [data-state="down"] span,
+#sensors [data-state="running"] span {
+  color: inherit;
+  font-weight: 600;
+}
+#decision {
+  border-left: 4px solid var(--green);
+  padding: 12px;
+  background: #f7f6ff;
+  border-radius: 6px;
+}
+#monitor .signalBody summary {
+  padding: 14px 0 0;
+  font-size: 14px;
+}
+#events {
+  max-height: 180px;
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+  margin-top: 10px;
+}
+#events p {
+  padding: 6px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 560px) {
+  #monitor summary,
+  .signalBody {
+    padding: 12px;
+  }
+  #monitor summary span {
+    margin-left: 6px;
+    font-size: 13px;
+  }
+  #sensors {
+    grid-template-columns: 1fr 1fr;
+  }
+}

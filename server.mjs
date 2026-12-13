@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { Worker } from "node:worker_threads";
-import { fileURLToPath,pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { telemetry } from "./telemetry.mjs";
 const standalone =
   process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
@@ -26,6 +26,7 @@ const files = new Map([
     "challenge.mjs",
     "offline.js",
     "readings.mjs",
+    "monitor.mjs",
   ].map((file) => ["/" + file, file]),
 ]);
 const types = {
