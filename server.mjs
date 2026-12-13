@@ -16,9 +16,15 @@ const files = new Map([
     "stress.mjs",
     "dispatch.mjs",
     "challenge.mjs",
+    "offline.js",
   ].map((file) => ["/" + file, file]),
 ]);
-const types = { html: "text/html", css: "text/css", mjs: "text/javascript" };
+const types = {
+  html: "text/html",
+  css: "text/css",
+  mjs: "text/javascript",
+  js: "text/javascript",
+};
 let active = 0;
 
 function calculate(data) {

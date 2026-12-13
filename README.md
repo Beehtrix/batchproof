@@ -22,6 +22,8 @@ Open **Dispatch** to review the recovery plan by machine. Filter to changed oper
 
 ## Local server and automation
 
+**Offline access** activates after the first successful visit in a browser that supports service workers on HTTPS or localhost. Reopen the same URL to use the cached studio and saved scenarios. Online visits refresh the app files. Clearing site data removes the cache and locally saved scenarios. The API still requires the local Node server.
+
 The optional top-level JSON field `policy` accepts `priority` (default), `deadlines` or `fixed`. Earlier exports default to priority delay.
 
 Run `node server.mjs` with Node 22+ and open http://127.0.0.1:8787. The local server serves the board, GET /health and POST /api/plan. The GitHub Pages deployment serves the browser app only.

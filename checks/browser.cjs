@@ -68,6 +68,14 @@ async function verify(page, url) {
   await page.waitForSelector("#rows tr:nth-child(9)");
   await page.setViewportSize({ width: 375, height: 800 });
   assert.equal(await page.evaluate(() => document.body.scrollWidth), 375);
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.waitForSelector(".offline");
+  await click("#library");
+  await page.getByText("Open", { exact: true }).click();
+  await page.waitForSelector("#rows tr:nth-child(9)");
+  await page.context().setOffline(false);
   assert.deepEqual(errors, []);
 }
 

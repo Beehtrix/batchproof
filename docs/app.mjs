@@ -5,6 +5,24 @@ import { setupStress } from "./stress.mjs";
 import { setupDispatch } from "./dispatch.mjs";
 import { setupChallenge } from "./challenge.mjs";
 setupChallenge();
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker
+    .register("./offline.js")
+    .then(async () => {
+      await navigator.serviceWorker.ready;
+      const update = () => {
+        document.getElementById("connection").hidden = navigator.onLine;
+      };
+      update();
+      window.addEventListener("online", update);
+      window.addEventListener("offline", update);
+    })
+    .catch(() => {
+      document
+        .querySelector("footer")
+        .append(" Offline access unavailable in this browser.");
+    });
+}
 const $ = (id) => document.getElementById(id);
 const modal = document.querySelector("dialog");
 const colors = [
