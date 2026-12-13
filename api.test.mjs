@@ -17,6 +17,16 @@ test("HTTP replay matches browser engine and rejects invalid requests", async (t
   const response = await post(JSON.stringify(expected));
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), expected);
+  const windowResponse = await fetch(base + "/api/maintenance", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      orders: demo,
+      options: { machine: 0, duration: 20, earliest: 0, latest: 10 },
+    }),
+  });
+  assert.equal(windowResponse.status, 200);
+  assert.equal((await windowResponse.json()).windows[0].start, 0);
   assert.equal((await post("{")).status, 400);
   assert.equal((await post("{}")).status, 422);
   assert.equal((await post("x".repeat(66000))).status, 413);

@@ -78,6 +78,12 @@ GET `/api/stream` returns server-sent events. Subscribers receive a complete sna
 
 The design uses source timestamps and quality inspired by [OPC UA DataValue](https://reference.opcfoundation.org/specs/OPC-10000-4/7.11.1). A plant gateway supplies normalized HTTP messages. Scheduling decisions draw on [Vieira, Herrmann and Lin’s framework](https://isr.umd.edu/Labs/CIM/projects/jos-rescheduling.pdf) and [event-driven rescheduling under breakdowns](https://www.mdpi.com/2079-9292/11/2/249).
 
+## Planning preventive maintenance
+
+For condition monitoring, send two additional fields on running observations. Use `vibration` for positive RMS vibration velocity in mm/s and `shiftMinute` for elapsed whole minutes since 08:00 (0–959). Use comparable measurements at a consistent load, location and cadence. The gateway keeps up to 90 consecutive samples per machine. An idle, stopped, unmeasured or unreliable reading clears the series. A shift clock rollback or a gap over two minutes starts a new series. Existing state-only senders continue to work.
+
+POST `/api/maintenance` accepts the same `orders` and optional `policy` as the planner. Replace `outage` with `"options": {"machine": 0, "duration": 30, "earliest": 25, "latest": 180}`. Both bounds refer to the start minute, inclusive. The solver excludes starts during an operation already underway on that machine. It ranks up to 13 feasible starts (7 for over 10 orders), prioritizing boundaries and idle gaps. The response reports `feasibleCount`, `sampled` and ranked `windows`. Each window can be used as the outage for a new shift simulation.
+
 ## When repairs run long
 
 Adjust **Repair overrun** to explore uncertainty with the selected recovery queues held fixed. The model gives equal probability to each whole-minute extension from zero to the slider maximum. It propagates remaining slack through job and machine dependencies, then calculates expected total lateness and missed deadlines. For example, a 30-minute buffer with a maximum 60-minute overrun gives 30 late outcomes among 61 possible extensions. These are conditional simulations based on the chosen range. They use no historical repair data.

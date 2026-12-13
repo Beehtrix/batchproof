@@ -242,7 +242,7 @@ export function solve(orders, outage, policy = "priority") {
   return recover(orders, outage, prepare(orders), policy);
 }
 
-function prepare(orders) {
+export function prepare(orders) {
   const seed = {
     next: orders.map(() => 0),
     ready: orders.map(() => 0),
@@ -281,7 +281,7 @@ export function* stressTest(orders, outage, policy = "priority") {
   }
 }
 
-function recover(orders, outage, { seed, baseline }, policy) {
+export function recover(orders, outage, { seed, baseline }, policy) {
   const original = [];
   for (const op of baseline.ops) original[op.job * 3 + op.step] = op;
   const context = { orders, outage, original };
