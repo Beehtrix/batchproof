@@ -187,6 +187,10 @@ function repairMargins(orders, outage, recovery) {
 
 export function solve(orders, outage) {
   validate(orders, outage);
+  return recover(orders, outage, prepare(orders));
+}
+
+function prepare(orders) {
   const seed = {
     next: orders.map(() => 0),
     ready: orders.map(() => 0),
@@ -195,6 +199,36 @@ export function solve(orders, outage) {
     moves: 0,
   };
   const baseline = search(seed, { orders });
+  return { seed, baseline };
+}
+
+export function* stressTest(orders, outage) {
+  validate(orders, outage);
+  const prepared = prepare(orders);
+  const first = Math.min(390, Math.max(1, outage.duration - 45));
+  const durations = Array.from({ length: 7 }, (_, i) => first + i * 15);
+  if (!durations.includes(outage.duration)) {
+    const nearest = Math.round((outage.duration - first) / 15);
+    durations[nearest] = outage.duration;
+  }
+  for (const duration of durations) {
+    const { disrupted, recovery } = recover(
+      orders,
+      { ...outage, duration },
+      prepared,
+    );
+    yield {
+      duration,
+      queued: disrupted.minutes,
+      replanned: recovery.minutes,
+      late: recovery.late,
+      finish: recovery.span,
+      moves: recovery.moves,
+    };
+  }
+}
+
+function recover(orders, outage, { seed, baseline }) {
   const original = [];
   for (const op of baseline.ops) original[op.job * 3 + op.step] = op;
   const context = { orders, outage, original };

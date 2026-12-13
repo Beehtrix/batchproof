@@ -1,6 +1,7 @@
 import { machines, demo } from "./solver.mjs";
 import { playback } from "./playback.mjs";
 import { setupLibrary } from "./library.mjs";
+import { setupStress } from "./stress.mjs";
 const $ = (id) => document.getElementById(id);
 const modal = document.querySelector("dialog");
 const colors = [
@@ -34,8 +35,19 @@ let report,
   worker,
   sequence = 112;
 machines.forEach((name, i) => $("machine").add(new Option(name, i)));
+const resetStress = setupStress(
+  () => report,
+  clock,
+  (duration) => {
+    $("duration").value = duration;
+    $("machine").value = report.outage.machine;
+    $("start").value = clock(report.outage.start);
+    run(report.orders);
+  },
+);
 function run(orders) {
   if (!$("scenario").reportValidity()) return;
+  resetStress();
   const outage = {
     machine: +$("machine").value,
     start: minutes($("start").value),
@@ -47,6 +59,7 @@ function run(orders) {
   $("library").disabled = $("export").disabled = $("edit").disabled = true;
   for (const control of $("scenario").elements) control.disabled = true;
   function finish(message) {
+    $("testShift").disabled = !report;
     for (const control of $("scenario").elements) control.disabled = false;
     $("message").textContent = message;
     $("library").disabled = $("export").disabled = $("edit").disabled = !report;
