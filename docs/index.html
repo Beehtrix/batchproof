@@ -76,6 +76,21 @@
       </form>
       <p id="message" role="status"></p>
       <section id="stats" class="panel"></section>
+      <section class="panel flex strip" id="stress">
+        <div>
+          <h2>Repair stress test</h2>
+          <p>Compare seven downtime estimates against the same shift.</p>
+        </div>
+        <button id="testShift" disabled>Run stress test</button>
+        <div id="results" hidden>
+          <p id="progress" role="status"></p>
+          <div id="bars"></div>
+          <div class="flex" id="outcome">
+            <p id="impact"></p>
+            <button class="primary" id="applyDuration">Apply estimate</button>
+          </div>
+        </div>
+      </section>
       <section class="panel">
         <div class="flex strip">
           <h2>Machine schedule</h2>

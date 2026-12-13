@@ -42,6 +42,8 @@ Supply 1–20 unique orders. Stage times and downtime range from 1 to 480 minute
 
 ## When repairs run long
 
+Run the repair stress test to see seven possible downtime durations for the displayed order book, machine and outage start. Each row compares the original queues with a fresh recovery search. Select a row to inspect the restart, late orders, moves and finish time. Apply estimate replaces the current outage with that scenario. The estimates are what-if calculations, with no probabilities attached.
+
 The repair buffer gives the extra downtime each on-time order can absorb with assignments and queue order fixed. A zero means one additional minute makes that order late. The solver tracks the longest path from machine restart to packing, accounting for idle time and partially completed work. In the demo, Common Goods has zero buffer and Oak & Pine has 30 minutes. In JSON, `repairMargins` follows input order. A null entry indicates an already late or independent order.
 
 ## Model
