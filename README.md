@@ -52,6 +52,8 @@ Supply 1–20 unique orders. Stage times and downtime range from 1 to 480 minute
 
 ## When repairs run long
 
+Adjust **Repair overrun** to explore uncertainty with the selected recovery queues held fixed. The model gives equal probability to each whole-minute extension from zero to the slider maximum. It propagates remaining slack through job and machine dependencies, then calculates expected total lateness and missed deadlines. For example, a 30-minute buffer with a maximum 60-minute overrun gives 30 late outcomes among 61 possible extensions. These are conditional simulations based on the chosen range. They use no historical repair data.
+
 Run the repair stress test to see seven possible downtime durations for the displayed order book, machine and outage start. Each row compares the original queues with a fresh recovery search. Select a row to inspect the restart, late orders, moves and finish time. Apply estimate replaces the current outage with that scenario. The estimates are what-if calculations, with no probabilities attached.
 
 The repair buffer gives the extra downtime each on-time order can absorb with assignments and queue order fixed. A zero means one additional minute makes that order late. The solver tracks the longest path from machine restart to packing, accounting for idle time and partially completed work. In the demo, Common Goods has zero buffer and Oak & Pine has 30 minutes. In JSON, `repairMargins` follows input order. A null entry indicates an already late or independent order.

@@ -700,3 +700,49 @@ header nav button[aria-pressed="true"] {
     padding: 8px;
   }
 }
+#uncertainty {
+  display: grid;
+  gap: 15px;
+}
+#extra {
+  color: var(--green);
+  font-weight: 600;
+}
+#overrun {
+  padding: 0;
+  accent-color: var(--green);
+  height: 25px;
+  cursor: pointer;
+}
+#forecast {
+  justify-content: space-between;
+  background: #f4f4fc;
+  border-radius: 12px;
+  padding: 16px;
+}
+#forecast b {
+  font-size: 22px;
+}
+#affected > div {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 20px;
+  align-items: center;
+  font-size: 14px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+#affected progress {
+  width: 100%;
+  accent-color: #6851d9;
+}
+@media (max-width: 700px) {
+  #affected > div {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #affected progress {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}
