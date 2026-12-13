@@ -20,22 +20,11 @@ export function instructions({ orders, outage, baseline, recovery }) {
 }
 
 export function setupDispatch(clock, trace) {
-  const studio = document.querySelector("main");
   const machine = $("stationFilter"),
     filter = $("changeFilter");
   machines.forEach((name, i) => machine.add(new Option(name, i)));
   const queues = $("queues");
   let report, tasks;
-  function navigate(dispatch) {
-    studio.hidden = dispatch;
-    $("dispatch").hidden = !dispatch;
-    $("studioTab").setAttribute("aria-pressed", !dispatch);
-    $("dispatchTab").setAttribute("aria-pressed", dispatch);
-    window.scrollTo(0, 0);
-  }
-  $("studioTab").onclick = () => navigate(false);
-  $("dispatchTab").onclick = () => navigate(true);
-  $("reset").addEventListener("click", () => navigate(false));
   $("print").onclick = () => window.print();
   function render() {
     queues.replaceChildren();
@@ -101,7 +90,7 @@ export function setupDispatch(clock, trace) {
         else action.textContent = "As planned";
         if (task.moved || task.interrupted) action.classList.add("changed");
         row.querySelector("button").onclick = () => {
-          navigate(false);
+          $("studioTab").click();
           trace(task.job);
         };
         section.append(row);

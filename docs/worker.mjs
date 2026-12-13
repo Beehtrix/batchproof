@@ -1,7 +1,12 @@
 import { solve, stressTest } from "./solver.mjs";
 import { optionsFor } from "./challenge.mjs";
+import { maintenanceWindows } from "./windows.mjs";
 onmessage = ({ data }) => {
   try {
+    if (data.mode === "maintenance") {
+      postMessage(maintenanceWindows(data.orders, data.options, data.policy));
+      return;
+    }
     if (data.mode === "challenge") {
       postMessage(optionsFor(data.round));
       return;

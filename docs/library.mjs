@@ -21,7 +21,12 @@ export function inputs(data) {
   }));
   return {
     orders,
-    outage: { machine, start, duration },
+    outage: {
+      machine,
+      start,
+      duration,
+      ...(data.outage.planned === true ? { planned: true } : {}),
+    },
     policy: data.policy ?? "priority",
   };
 }

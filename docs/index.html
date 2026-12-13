@@ -6,6 +6,8 @@
     <title>BatchProof · Production planner</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="maintenance.css" />
+    <link rel="stylesheet" href="lab.css" />
   </head>
   <body>
     <header>
@@ -15,6 +17,9 @@
           <button id="studioTab" aria-pressed="true">Studio</button
           ><button id="dispatchTab" aria-pressed="false" disabled>
             Dispatch
+          </button>
+          <button id="healthTab" aria-pressed="false" disabled>
+            Maintenance
           </button>
           <button id="challengeTab" aria-haspopup="dialog">Challenge</button>
         </nav>
@@ -87,7 +92,7 @@
       </details>
       <form id="scenario" class="panel flex">
         <div>
-          <b>Machine outage</b>
+          <b id="stopKind">Machine outage</b>
           <p>Shift begins at 08:00</p>
         </div>
         <label>Machine<select id="machine"></select></label
@@ -225,6 +230,128 @@
         >
       </div>
       <div id="queues"></div>
+    </section>
+    <section id="maintenance" class="wrap" hidden>
+      <div class="flex title">
+        <div>
+          <small id="healthSource">CONDITION MONITORING</small>
+          <h1>Maintenance</h1>
+        </div>
+        <div class="modes" aria-label="Maintenance views" role="group">
+          <button id="healthView" aria-pressed="true">Machine health</button>
+          <button id="labView" aria-pressed="false">Bearing lab</button>
+        </div>
+      </div>
+      <div id="health">
+        <div class="panel flex strip" id="sensorControls">
+          <label>Machine<select id="asset"></select></label>
+          <label
+            >Readings<select id="inputSource">
+              <option value="rising">Rising vibration · demo</option>
+              <option value="stable">Stable run · demo</option>
+              <option value="spike">Single spike · demo</option>
+              <option value="csv">CSV history</option>
+            </select></label
+          >
+          <label
+            >Service limit (mm/s)<input
+              id="vLimit"
+              type="number"
+              min="0.001"
+              max="10000"
+              step="any"
+              required
+              placeholder="Enter site limit"
+          /></label>
+          <button id="openFile">Import CSV</button>
+          <input type="file" id="sensorFile" hidden accept=".csv,text/csv" />
+          <a href="sample-vibration.csv" download>Sample CSV</a>
+        </div>
+        <p id="dataNote" role="status"></p>
+        <div class="healthGrid">
+          <section class="panel" id="plotPanel">
+            <div class="flex">
+              <h2>Vibration velocity</h2>
+              <span id="sampleCount"></span>
+            </div>
+            <canvas
+              id="trendChart"
+              role="img"
+              aria-label="Vibration trend and service limit"
+            ></canvas>
+            <div class="flex" id="plotLegend">
+              <span>Measured RMS</span><span>Projection</span
+              ><span>Service limit</span>
+            </div>
+            <div class="flex" id="review">
+              <label for="sensorCursor">Inspect reading</label
+              ><input id="sensorCursor" type="range" min="0" value="0" /><output
+                id="sensorValue"
+                for="sensorCursor"
+              ></output>
+            </div>
+          </section>
+          <aside class="panel" id="prediction">
+            <small id="trendStatus"></small>
+            <div id="eta"></div>
+            <p id="trendReason"></p>
+            <dl>
+              <dt>Latest RMS</dt>
+              <dd id="currentRms"></dd>
+              <dt>Baseline</dt>
+              <dd id="baseRms"></dd>
+              <dt>Recent slope</dt>
+              <dd id="gradient"></dd>
+            </dl>
+            <details>
+              <summary>How this estimate works</summary>
+              <p>
+                The first eight readings set the baseline. Three elevated values
+                and a consistent rise over the latest eight readings support a
+                short projection. The estimate assumes the current load
+                continues. It predicts when the supplied service limit may be
+                reached. Actual equipment life depends on the machine and its
+                operating conditions.
+              </p>
+            </details>
+          </aside>
+        </div>
+        <section class="panel" id="service">
+          <div class="flex">
+            <h2>Find a maintenance window</h2>
+            <span id="book"></span>
+          </div>
+          <p>
+            Compare start times that let work in progress finish. Applying a
+            window replaces the simulated outage in Studio.
+          </p>
+          <form id="windowForm" class="flex">
+            <label
+              >Earliest start<input
+                type="time"
+                min="08:00"
+                required
+                id="earliest"
+            /></label>
+            <label
+              >Latest start<input type="time" min="08:00" required id="latest"
+            /></label>
+            <label
+              >Service minutes<input
+                type="number"
+                id="serviceDuration"
+                min="1"
+                max="480"
+                value="30"
+                required
+            /></label>
+            <button class="primary" id="rank">Compare starts</button>
+          </form>
+          <p id="windowStatus" role="status"></p>
+          <div id="choices"></div>
+        </section>
+      </div>
+      <div id="lab" hidden></div>
     </section>
     <dialog>
       <form id="orders">

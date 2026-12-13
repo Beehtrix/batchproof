@@ -5,6 +5,7 @@ import { setupStress } from "./stress.mjs";
 import { setupDispatch } from "./dispatch.mjs";
 import { setupChallenge } from "./challenge.mjs";
 import { setupMonitor } from "./monitor.mjs";
+import { setupMaintenance } from "./maintenance.mjs";
 setupChallenge();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
@@ -56,6 +57,7 @@ let report,
   selected = -1,
   worker,
   sequence = 112;
+let pendingLink = Boolean(location.hash);
 machines.forEach((name, i) => $("machine").add(new Option(name, i)));
 for (const [key, name] of Object.entries(policies))
   $("policy").add(new Option(name, key));
@@ -76,16 +78,18 @@ const resetStress = setupStress(
     run(report.orders);
   },
 );
-function run(orders) {
+function run(orders, planned = false) {
   if (!$("scenario").reportValidity()) return;
   updateMonitor(null);
   resetStress();
   $("dispatchTab").disabled = true;
+  $("healthTab").disabled = true;
   const outage = {
     machine: +$("machine").value,
     start: minutes($("start").value),
     duration: +$("duration").value,
   };
+  if (planned) outage.planned = true;
   worker?.terminate();
   worker = new Worker("./worker.mjs", { type: "module" });
   $("message").textContent = "Calculating schedules…";
@@ -95,6 +99,7 @@ function run(orders) {
     updateMonitor(report);
     $("testShift").disabled = !report;
     $("dispatchTab").disabled = !report;
+    $("healthTab").disabled = !report;
     for (const control of $("scenario").elements) control.disabled = false;
     $("message").textContent = message;
     $("library").disabled = $("export").disabled = $("edit").disabled = !report;
@@ -103,6 +108,9 @@ function run(orders) {
   worker.onmessage = ({ data }) => {
     if (data.error) return finish(data.error);
     report = data;
+    $("stopKind").textContent = report.outage.planned
+      ? "Planned maintenance"
+      : "Machine outage";
     refreshDispatch(data);
     finish("");
     view = "recovery";
@@ -112,6 +120,7 @@ function run(orders) {
         ? "DEMO SHOP / SHIFT 01"
         : "CUSTOM ORDERS / SHIFT 01";
     render();
+    if (pendingLink) openLink();
   };
   worker.postMessage({ orders, outage, policy: $("policy").value });
 }
@@ -333,13 +342,20 @@ $("tabs").onclick = (e) => {
 $("clear").onclick = () => choose(-1);
 $("scenario").onsubmit = (e) => {
   e.preventDefault();
-  run(report?.orders ?? demo);
+  const previous = report?.outage;
+  run(
+    report?.orders ?? demo,
+    previous?.planned &&
+      previous.machine === +$("machine").value &&
+      previous.start === minutes($("start").value),
+  );
 };
 $("scenario").oninput = () => {
   $("message").textContent =
     "Outage changed. Replan to update the displayed results.";
 };
 $("reset").onclick = () => {
+  navigate("studio");
   $("scenario").reset();
   run(demo);
 };
@@ -426,8 +442,44 @@ function loadPlan({ orders, outage, policy }) {
   $("machine").value = outage.machine;
   $("duration").value = outage.duration;
   $("start").value = clock(outage.start);
-  run(orders);
+  run(orders, outage.planned === true);
 }
 setupLibrary(() => report, loadPlan, clock);
-const updateMonitor = setupMonitor(loadPlan, clock);
+const maintenance = setupMaintenance({
+  clock,
+  minutes,
+  getReport: () => report,
+  apply: (plan) => {
+    navigate("studio");
+    loadPlan(plan);
+  },
+});
+function navigate(page) {
+  document.querySelector("main").hidden = page !== "studio";
+  $("dispatch").hidden = page !== "dispatch";
+  $("maintenance").hidden = page !== "health";
+  for (const name of ["studio", "dispatch", "health"])
+    $(name + "Tab").setAttribute("aria-pressed", page === name);
+  if (page === "health") maintenance.open();
+  else maintenance.close();
+  if (
+    page !== "health" &&
+    ["#maintenance", "#bearing-lab"].includes(location.hash)
+  )
+    history.replaceState(null, "", location.pathname + location.search);
+  window.scrollTo(0, 0);
+}
+function openLink() {
+  pendingLink = $("healthTab").disabled;
+  if (pendingLink) return;
+  if (["#maintenance", "#bearing-lab"].includes(location.hash)) {
+    const lab = location.hash === "#bearing-lab";
+    $("healthTab").click();
+    $(lab ? "labView" : "healthView").click();
+  }
+}
+window.addEventListener("hashchange", openLink);
+for (const name of ["studio", "dispatch", "health"])
+  $(name + "Tab").onclick = () => navigate(name);
+const updateMonitor = setupMonitor(loadPlan, clock, maintenance.feed);
 run(demo);

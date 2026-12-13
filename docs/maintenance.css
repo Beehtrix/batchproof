@@ -1,0 +1,276 @@
+#maintenance {
+  padding-bottom: 36px;
+  font-variant-numeric: tabular-nums;
+}
+#maintenance .modes {
+  display: flex;
+  background: #e6e8f3;
+  border-radius: 10px;
+  padding: 4px;
+  margin-right: 0;
+}
+.modes button {
+  background: transparent;
+  border: 0;
+  min-height: 36px;
+  padding: 7px 15px;
+  color: var(--gray);
+}
+.modes [aria-pressed="true"] {
+  background: white;
+  color: var(--green);
+  box-shadow: 0 1px 4px #34357324;
+}
+#sensorControls,
+#windowForm {
+  align-items: end;
+}
+#sensorControls a {
+  font-weight: 600;
+  color: var(--green);
+  font-size: 14px;
+  padding: 11px 0;
+}
+#sensorControls {
+  margin-bottom: 10px;
+}
+#dataNote {
+  margin: 0 2px 16px;
+  overflow-wrap: anywhere;
+}
+#sensorControls [hidden] {
+  display: none;
+}
+.healthGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(320px, 1fr);
+  gap: 20px;
+}
+#plotPanel,
+#prediction,
+#service {
+  padding: 22px 24px;
+}
+#plotPanel {
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 70% 0, #333566, transparent 75%), #191c3a;
+  border: 0;
+}
+#trendChart {
+  display: block;
+  height: 207px;
+  width: 100%;
+  cursor: crosshair;
+  margin: 10px 0;
+  touch-action: pan-y;
+}
+#plotPanel h2,
+#service h2 {
+  margin-right: auto;
+}
+#sampleCount,
+#review label,
+#plotLegend {
+  color: #d1d5eb;
+  font-size: 14px;
+}
+#review {
+  border-top: 1px solid #ffffff27;
+  margin-top: 16px;
+  padding-top: 12px;
+}
+#review label {
+  flex: none;
+  min-width: 0;
+}
+#sensorCursor {
+  min-width: 70px;
+  flex: 1;
+  accent-color: #74ebca;
+  padding: 0;
+  height: 24px;
+}
+#sensorValue {
+  font-size: 14px;
+}
+#plotLegend {
+  gap: 22px;
+}
+#plotLegend span:before {
+  content: "";
+  display: inline-block;
+  width: 19px;
+  border-top: 3px solid #76f0cd;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+#plotLegend span:nth-child(2):before {
+  border-top: dashed 2px #b9a8ff;
+}
+#plotLegend span:last-child:before {
+  border-top: dashed 2px #ffbd8e;
+}
+#trendStatus {
+  text-transform: uppercase;
+  color: #5541c5;
+}
+#eta {
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 700;
+  letter-spacing: -1.2px;
+  margin: 4px 0;
+}
+#prediction dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 12px;
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+  color: var(--gray);
+  font-size: 14px;
+}
+#prediction dd {
+  margin: 0;
+  color: #22263f;
+  font-weight: 650;
+  text-align: right;
+}
+#prediction summary {
+  font-size: 14px;
+  color: var(--green);
+  font-weight: 600;
+  cursor: pointer;
+}
+#prediction details p {
+  margin-top: 12px;
+}
+#book {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+}
+#windowForm {
+  margin: 17px 0;
+}
+#windowStatus {
+  font-weight: 500;
+  color: #443995;
+}
+#service > p {
+  margin-top: 6px;
+}
+.windowRow {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #f6f7fa;
+}
+.windowRow:first-child {
+  background: #e0f8f0;
+}
+.windowRow:first-child b {
+  color: #11604e;
+}
+.windowRow button {
+  background: white;
+  color: #4536aa;
+}
+.windowRow button:hover {
+  background: #edebff;
+}
+@media (max-width: 930px) {
+  .healthGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  #sensorControls label {
+    flex-basis: 28%;
+  }
+  .windowRow {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .windowRow > div:first-child {
+    grid-column: 1/3;
+  }
+  .windowRow button {
+    grid-area: 1/3;
+  }
+}
+@media (max-width: 650px) {
+  header nav {
+    max-width: 100%;
+    gap: 1px;
+  }
+  header nav button {
+    font-size: 13px;
+    padding: 7px 4px;
+  }
+  #maintenance .title {
+    gap: 10px;
+  }
+  #maintenance .modes {
+    width: auto;
+  }
+  #plotPanel,
+  #prediction,
+  #service,
+  #sensorControls {
+    padding: 16px;
+  }
+  #sensorControls label {
+    flex-basis: 44%;
+  }
+  #sensorControls label:nth-child(2) {
+    flex-basis: 100%;
+    order: -1;
+  }
+  #review label {
+    display: block;
+    flex: 1;
+  }
+  #sensorCursor {
+    order: 3;
+    flex-basis: 100%;
+  }
+  #plotLegend {
+    gap: 9px;
+    font-size: 12px;
+  }
+  #plotLegend span:before {
+    width: 12px;
+    margin-right: 4px;
+  }
+  #trendChart {
+    height: 170px;
+  }
+  .windowRow {
+    padding: 12px;
+    font-size: 14px;
+  }
+  .windowRow button {
+    padding: 8px;
+  }
+  .windowRow p {
+    font-size: 13px;
+  }
+  #windowForm label {
+    flex-basis: 44%;
+  }
+}
+@media (max-width: 360px) {
+  header nav button {
+    font-size: 12px;
+    padding: 6px 2px;
+  }
+  .windowRow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .windowRow button {
+    grid-area: auto;
+  }
+}

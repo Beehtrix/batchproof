@@ -12,7 +12,7 @@ const sensors = machines.map((name) => {
   return card;
 });
 
-export function setupMonitor(loadPlan, clock) {
+export function setupMonitor(loadPlan, clock, onFeed) {
   let feed = emptyFeed(),
     report,
     stream,
@@ -153,6 +153,7 @@ export function setupMonitor(loadPlan, clock) {
     $("studio").scrollIntoView({ block: "start" });
   };
   function changed() {
+    onFeed({ feed, connected, demoMode, offset });
     history();
     render();
   }
@@ -212,7 +213,7 @@ export function setupMonitor(loadPlan, clock) {
     };
     stream.onerror = () => {
       connected = false;
-      render();
+      changed();
     };
   }
   sample.onclick = replay;
