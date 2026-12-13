@@ -52,6 +52,28 @@ Supply 1–20 unique orders. Stage times and downtime range from 1 to 480 minute
 3. Expose the same engine over HTTP, ship a reproducible plan export and publish the workbench with automated checks.
 4. Compute repair buffers by propagating delay through job routes and machine queues.
 
+## Machine data gateway
+
+Run `node server.mjs` on the computer running your data adapter. Send one JSON reading per POST to `http://127.0.0.1:8787/api/readings`. Try this synthetic Press A incident in PowerShell on a test instance.
+
+```powershell
+$reading = @{
+  machine = 0
+  observedAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+  quality = 'good'
+  state = 'down'
+  start = 30
+  duration = 90
+}
+Invoke-RestMethod -Uri http://127.0.0.1:8787/api/readings -Method Post -ContentType application/json -Body ($reading | ConvertTo-Json)
+```
+
+Use machine indices 0–4 in board order. Supply the source observation time in UTC milliseconds, quality (`good`, `uncertain`, `bad`) and state (`running`, `idle`, `down`). Down readings also need the original outage start in minutes after 08:00 (0–959) and estimated total downtime (1–480 minutes). An adapter must translate its plant clock into these shift coordinates. Send fresh observations at least once a minute, retaining the original start while down. Send a newer running or idle report to clear the incident.
+
+GET `/api/stream` returns server-sent events. Subscribers receive a complete snapshot on connect and after each accepted observation. The server compares timestamps per machine, ignores duplicates and older readings, and returns HTTP 409 for conflicting readings at the same time. Readings more than five seconds ahead of the server clock are rejected. The single-process local server retains the five latest machine states and 30 recent events in a Git-ignored file. Only one server should write that file.
+
+The design uses source timestamps and quality inspired by [OPC UA DataValue](https://reference.opcfoundation.org/specs/OPC-10000-4/7.11.1). A plant gateway supplies normalized HTTP messages. Scheduling decisions draw on [Vieira, Herrmann and Lin’s framework](https://isr.umd.edu/Labs/CIM/projects/jos-rescheduling.pdf) and [event-driven rescheduling under breakdowns](https://www.mdpi.com/2079-9292/11/2/249).
+
 ## When repairs run long
 
 Adjust **Repair overrun** to explore uncertainty with the selected recovery queues held fixed. The model gives equal probability to each whole-minute extension from zero to the slider maximum. It propagates remaining slack through job and machine dependencies, then calculates expected total lateness and missed deadlines. For example, a 30-minute buffer with a maximum 60-minute overrun gives 30 late outcomes among 61 possible extensions. These are conditional simulations based on the chosen range. They use no historical repair data.
