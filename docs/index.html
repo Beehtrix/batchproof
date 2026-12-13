@@ -21,6 +21,7 @@
           <small id="source">DEMO SHOP / SHIFT 01</small>
           <h1>Shift studio</h1>
         </div>
+        <button id="library" disabled>Scenarios</button>
         <button id="edit">Edit orders</button
         ><button class="primary" id="export">Export plan</button>
       </div>
@@ -151,6 +152,32 @@
           ><button class="primary">Apply & replan</button>
         </div>
       </form>
+    </dialog>
+    <dialog id="vault" aria-labelledby="vaultTitle">
+      <div class="flex strip">
+        <h2 id="vaultTitle">Scenario library</h2>
+        <button id="dismiss">Close</button>
+      </div>
+      <p>
+        Save the displayed plan on this device, or reopen a BatchProof JSON
+        export. Saved inputs include customer names.
+      </p>
+      <form class="flex strip" id="saveForm">
+        <input
+          id="nickname"
+          maxlength="50"
+          placeholder="Scenario name"
+          aria-label="Scenario name"
+          required
+          pattern=".*\S.*"
+        />
+        <button class="primary">Save plan</button>
+        <button type="button" id="importPlan">Import JSON</button>
+        <input type="file" accept=".json,application/json" id="file" hidden />
+      </form>
+      <p role="status" id="feedback"></p>
+      <div id="saved"></div>
+      <div id="comparison"></div>
     </dialog>
     <script type="module" src="app.mjs"></script>
   </body>
