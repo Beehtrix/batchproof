@@ -1,4 +1,4 @@
-import { machines, demo } from "./solver.mjs";
+import { machines, demo, policies } from "./solver.mjs";
 import { playback } from "./playback.mjs";
 import { setupLibrary } from "./library.mjs";
 import { setupStress } from "./stress.mjs";
@@ -36,6 +36,8 @@ let report,
   worker,
   sequence = 112;
 machines.forEach((name, i) => $("machine").add(new Option(name, i)));
+for (const [key, name] of Object.entries(policies))
+  $("policy").add(new Option(name, key));
 const refreshDispatch = setupDispatch(clock, (job) => {
   selected = job;
   view = "recovery";
@@ -47,6 +49,7 @@ const resetStress = setupStress(
   clock,
   (duration) => {
     $("duration").value = duration;
+    $("policy").value = report.policy;
     $("machine").value = report.outage.machine;
     $("start").value = clock(report.outage.start);
     run(report.orders);
@@ -87,7 +90,7 @@ function run(orders) {
         : "CUSTOM ORDERS / SHIFT 01";
     render();
   };
-  worker.postMessage({ orders, outage });
+  worker.postMessage({ orders, outage, policy: $("policy").value });
 }
 function choose(i) {
   selected = selected === i ? -1 : i;
@@ -352,7 +355,8 @@ $("orders").onsubmit = (e) => {
 $("edit").disabled = $("export").disabled = true;
 setupLibrary(
   () => report,
-  ({ orders, outage }) => {
+  ({ orders, outage, policy }) => {
+    $("policy").value = policy;
     $("machine").value = outage.machine;
     $("duration").value = outage.duration;
     $("start").value = clock(outage.start);

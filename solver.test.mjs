@@ -1,6 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { solve, demo } from "./docs/solver.mjs";
+test("recovery objectives share the original schedule and respect constraints", () => {
+  const outage = { machine: 0, start: 30, duration: 120 };
+  const standard = solve(demo, outage);
+  const deadlines = solve(demo, outage, "deadlines");
+  const fixed = solve(demo, outage, "fixed");
+  assert.deepEqual(deadlines.baseline, standard.baseline);
+  assert.deepEqual(fixed.baseline, standard.baseline);
+  assert.equal(fixed.recovery.moves, 0);
+  assert.ok(deadlines.recovery.late < standard.recovery.late);
+  assert.ok(standard.recovery.penalty < deadlines.recovery.penalty);
+  assert.throws(() => solve(demo, outage, "other"), /objective/);
+});
 
 test("repair buffer counts only remaining time on a paused operation", () => {
   const order = { ...demo[0], times: [20, 20, 20], due: 100 };

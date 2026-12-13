@@ -10,7 +10,7 @@ test("imports discard stored results and extraneous fields", () => {
       recovery: { late: -1 },
       orders: demo.map((o) => ({ ...o, extra: true })),
     }),
-    plan,
+    { ...plan, policy: "priority" },
   );
 });
 test("reject invalid plans and times the studio cannot represent", () => {

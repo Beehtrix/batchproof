@@ -23,7 +23,14 @@ export const demo = [
   weight,
 }));
 
-export function validate(orders, outage) {
+export const policies = {
+  priority: "Priority delay",
+  deadlines: "Most on time",
+  fixed: "Keep machines",
+};
+export function validate(orders, outage, policy = "priority") {
+  if (typeof policy !== "string" || !Object.hasOwn(policies, policy))
+    throw Error("Choose a supported recovery objective.");
   const valid = (n, min = 1, max = 1440) =>
     Number.isInteger(n) && n >= min && n <= max;
   if (!Array.isArray(orders) || !valid(orders.length, 1, 20))
@@ -119,7 +126,7 @@ function compare(a, b) {
 }
 
 function search(seed, context) {
-  const { orders } = context;
+  const { orders, policy } = context;
   let beam = [seed];
   for (let depth = seed.ops.length; depth < orders.length * 3; depth++) {
     const candidates = new Map();
@@ -128,12 +135,18 @@ function search(seed, context) {
         const step = state.next[i];
         if (step === 3) return;
         for (const machine of stages[step]) {
+          if (
+            policy === "fixed" &&
+            context.original[i * 3 + step].machine !== machine
+          )
+            continue;
           const plan = place(state, i, machine, context);
           const key = [...plan.next, ...plan.free, ...plan.ready].join(",");
           if (candidates.has(key) && candidates.get(key).moves <= plan.moves)
             continue;
           // Estimate each remaining job's earliest finish, ignoring future contention.
           let risk = 0;
+          let misses = 0;
           orders.forEach((job, j) => {
             let t = plan.ready[j];
             for (let k = plan.next[j]; k < 3; k++) {
@@ -141,22 +154,28 @@ function search(seed, context) {
               t = Math.max(t, available) + job.times[k];
             }
             risk += Math.max(0, t - job.due) * job.weight;
+            if (t > job.due) misses++;
           });
           plan.rank =
             risk * 100 +
             plan.moves * 2 +
             plan.free.reduce((a, b) => a + b, 0) / 100;
+          plan.misses = policy === "deadlines" ? misses : 0;
           candidates.set(key, plan);
         }
       });
     }
     beam = [...candidates.values()]
-      .sort((a, b) => a.rank - b.rank)
+      .sort((a, b) => a.misses - b.misses || a.rank - b.rank)
       .slice(0, 48);
   }
   return beam
     .map((p) => ({ ops: p.ops, ...metrics(p, orders) }))
-    .sort(compare)[0];
+    .sort(policy === "deadlines" ? byDeadline : compare)[0];
+}
+
+function byDeadline(a, b) {
+  return a.late - b.late || compare(a, b);
 }
 
 // Each finish time under an extended outage is max(planned finish,
@@ -185,9 +204,9 @@ function repairMargins(orders, outage, recovery) {
   return margins;
 }
 
-export function solve(orders, outage) {
-  validate(orders, outage);
-  return recover(orders, outage, prepare(orders));
+export function solve(orders, outage, policy = "priority") {
+  validate(orders, outage, policy);
+  return recover(orders, outage, prepare(orders), policy);
 }
 
 function prepare(orders) {
@@ -202,8 +221,8 @@ function prepare(orders) {
   return { seed, baseline };
 }
 
-export function* stressTest(orders, outage) {
-  validate(orders, outage);
+export function* stressTest(orders, outage, policy = "priority") {
+  validate(orders, outage, policy);
   const prepared = prepare(orders);
   const first = Math.min(390, Math.max(1, outage.duration - 45));
   const durations = Array.from({ length: 7 }, (_, i) => first + i * 15);
@@ -216,6 +235,7 @@ export function* stressTest(orders, outage) {
       orders,
       { ...outage, duration },
       prepared,
+      policy,
     );
     yield {
       duration,
@@ -228,7 +248,7 @@ export function* stressTest(orders, outage) {
   }
 }
 
-function recover(orders, outage, { seed, baseline }) {
+function recover(orders, outage, { seed, baseline }, policy) {
   const original = [];
   for (const op of baseline.ops) original[op.job * 3 + op.step] = op;
   const context = { orders, outage, original };
@@ -249,9 +269,13 @@ function recover(orders, outage, { seed, baseline }) {
       replay = place(replay, op.job, op.machine, context);
   }
   const disrupted = { ops: replay.ops, ...metrics(replay, orders) };
-  const candidate = search(resume, context);
-  const recovery = compare(candidate, disrupted) < 0 ? candidate : disrupted;
+  const candidate = search(resume, { ...context, policy });
+  const recovery =
+    policy === "deadlines"
+      ? [candidate, disrupted, search(resume, context)].sort(byDeadline)[0]
+      : [candidate, disrupted].sort(compare)[0];
   return {
+    policy,
     orders,
     outage,
     baseline,

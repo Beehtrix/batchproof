@@ -12,7 +12,7 @@ export function setupStress(getReport, clock, apply) {
   }
   toggle.onclick = () => {
     if (!$("results").hidden) return close();
-    const { orders, outage } = getReport();
+    const { orders, outage, policy } = getReport();
     const results = [];
     $("results").hidden = false;
     toggle.textContent = "Close test";
@@ -87,7 +87,7 @@ export function setupStress(getReport, clock, apply) {
         results.findIndex((r) => r.duration === outage.duration)
       ].click();
     };
-    worker.postMessage({ mode: "stress", orders, outage });
+    worker.postMessage({ mode: "stress", orders, outage, policy });
   };
   return () => {
     close();
