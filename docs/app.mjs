@@ -1,0 +1,295 @@
+import { machines, demo } from "./solver.mjs";
+const $ = (id) => document.getElementById(id);
+const modal = document.querySelector("dialog");
+const colors = [
+  "#bce8de",
+  "#c5dbff",
+  "#e4d6ff",
+  "#ffdcad",
+  "#ffcbd8",
+  "#bce6f4",
+  "#d8e7ac",
+  "#d8ddeb",
+];
+const clock = (m) => {
+  const t = 480 + m;
+  return (
+    [Math.floor(t / 60) % 24, t % 60]
+      .map((n) => String(n).padStart(2, "0"))
+      .join(":") + (t >= 1440 ? " +" + Math.floor(t / 1440) + "d" : "")
+  );
+};
+const minutes = (s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3)) - 480;
+const el = (tag, parent, text) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  parent.append(node);
+  return node;
+};
+let report,
+  view = "recovery",
+  selected = -1,
+  worker,
+  sequence = 112;
+machines.forEach((name, i) => $("machine").add(new Option(name, i)));
+function run(orders) {
+  if (!$("scenario").reportValidity()) return;
+  const outage = {
+    machine: +$("machine").value,
+    start: minutes($("start").value),
+    duration: +$("duration").value,
+  };
+  worker?.terminate();
+  worker = new Worker("./worker.mjs", { type: "module" });
+  $("message").textContent = "Calculating schedules…";
+  $("export").disabled = $("edit").disabled = true;
+  for (const control of $("scenario").elements) control.disabled = true;
+  function finish(message) {
+    for (const control of $("scenario").elements) control.disabled = false;
+    $("message").textContent = message;
+    $("export").disabled = $("edit").disabled = !report;
+  }
+  worker.onerror = () => finish("Could not load the planner. Reload to retry.");
+  worker.onmessage = ({ data }) => {
+    if (data.error) return finish(data.error);
+    report = data;
+    finish("");
+    view = "recovery";
+    selected = -1;
+    $("source").textContent =
+      JSON.stringify(orders) === JSON.stringify(demo)
+        ? "DEMO SHOP / SHIFT 01"
+        : "CUSTOM ORDERS / SHIFT 01";
+    render();
+  };
+  worker.postMessage({ orders, outage });
+}
+function choose(i) {
+  selected = selected === i ? -1 : i;
+  draw();
+}
+function draw() {
+  const { orders, outage } = report,
+    plan = report[view];
+  document
+    .querySelectorAll("[data-plan]")
+    .forEach((b) => b.setAttribute("aria-pressed", b.dataset.plan === view));
+  const extent = Math.max(
+    report.disrupted.span,
+    report.recovery.span,
+    report.baseline.span,
+    outage.start + outage.duration,
+  );
+  const tick = Math.ceil(extent / 600) * 60;
+  const horizon = Math.ceil(extent / tick) * tick;
+  const pct = (n) => (100 * n) / horizon + "%";
+  const chart = $("chart");
+  chart.replaceChildren();
+  chart.style.setProperty("--tick", pct(tick));
+  function lane(name) {
+    const row = el("div", chart);
+    row.className = "lane";
+    el("span", row, name);
+    const track = el("div", row);
+    track.className = "track";
+    return track;
+  }
+  const axis = lane("Machine");
+  axis.classList.add("axis");
+  for (let t = 0; t < horizon; t += tick)
+    el("span", axis, clock(t)).style.left = pct(t);
+  const tracks = machines.map(lane);
+  function block(m, start, end, job) {
+    const width = (100 * (end - start)) / horizon;
+    const down = job === undefined;
+    const label = down ? "Offline" : orders[job].id;
+    const node = el(
+      down ? "div" : "button",
+      tracks[m],
+      width > 8 ? label : width > 4 && !down ? label.slice(-3) : "",
+    );
+    node.className = down ? "down" : "job";
+    node.style.left = pct(start);
+    node.style.width = "calc(" + pct(end - start) + " - 1px)";
+    node.title =
+      (down ? label : orders[job].name) +
+      " · " +
+      machines[m] +
+      " · " +
+      clock(start) +
+      " – " +
+      clock(end);
+    node.setAttribute("aria-label", node.title);
+    if (!down) {
+      node.style.background = colors[job % colors.length];
+      if (selected !== -1)
+        node.classList.add(selected === job ? "selected" : "muted");
+      node.onclick = () => choose(job);
+    }
+  }
+  const until = outage.start + outage.duration;
+  if (view !== "baseline") block(outage.machine, outage.start, until);
+  for (const { machine, start, end, job } of plan.ops) {
+    if (
+      view !== "baseline" &&
+      machine === outage.machine &&
+      start < outage.start &&
+      end > outage.start
+    ) {
+      block(machine, start, outage.start, job);
+      block(machine, until, end, job);
+    } else block(machine, start, end, job);
+  }
+  $("hint").textContent =
+    selected < 0
+      ? "Select a job to see its route"
+      : orders[selected].name +
+        " · " +
+        plan.ops
+          .filter((o) => o.job === selected)
+          .map(
+            (o) =>
+              machines[o.machine] + " " + clock(o.start) + "–" + clock(o.end),
+          )
+          .join(" / ");
+  $("clear").hidden = selected < 0;
+}
+function render() {
+  const { orders, recovery: r, disrupted: d } = report;
+  $("stats").replaceChildren();
+  for (const [title, value, note] of [
+    ["Delay saved", d.minutes - r.minutes + " min", "Across all orders"],
+    [
+      "On time",
+      orders.length - r.late + " / " + orders.length,
+      orders.length - d.late + " with original queues",
+    ],
+    ["Shift finish", clock(r.span), "Queue replay ends " + clock(d.span)],
+    ["Reassignments", r.moves, "Operations changing machine"],
+  ]) {
+    const card = el("article", $("stats"));
+    el("p", card, title);
+    el("b", card, value);
+    el("p", card, note);
+  }
+  draw();
+  $("rows").replaceChildren();
+  $("count").textContent =
+    orders.length + " orders · " + r.late + " late after recovery";
+  orders.forEach((o, i) => {
+    const end = (plan) => plan.ops.find((p) => p.job === i && p.step === 2).end;
+    const late = (plan) => Math.max(0, end(plan) - o.due);
+    const row = el("tr", $("rows"));
+    const button = el("button", el("td", row), o.id);
+    button.style.background = colors[i % colors.length];
+    button.onclick = () => choose(i);
+    for (const value of [
+      o.name + (o.weight === 2 ? " ★" : ""),
+      clock(o.due),
+      clock(end(d)),
+      clock(end(r)),
+      late(d) - late(r) + " min",
+    ])
+      el("td", row, value);
+    el(
+      "mark",
+      el("td", row),
+      late(r) ? late(r) + " min late" : "On time",
+    ).className = late(r) ? "late" : "";
+  });
+}
+$("tabs").onclick = (e) => {
+  if (report && e.target.dataset.plan) {
+    view = e.target.dataset.plan;
+    draw();
+  }
+};
+$("clear").onclick = () => choose(-1);
+$("scenario").onsubmit = (e) => {
+  e.preventDefault();
+  run(report?.orders ?? demo);
+};
+$("scenario").oninput = () => {
+  $("message").textContent =
+    "Outage changed. Replan to update the displayed results.";
+};
+$("reset").onclick = () => {
+  $("scenario").reset();
+  run(demo);
+};
+$("export").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }),
+  );
+  a.download = "batchproof-plan.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+function limits() {
+  const rows = $("editor").rows;
+  $("add").disabled = rows.length >= 20;
+  for (const row of rows)
+    row.querySelector("button").disabled = rows.length === 1;
+}
+function editRow(order) {
+  const row = el("tr", $("editor"));
+  row.dataset.id = order.id;
+  function field(type, value, label) {
+    const input = el("input", el("td", row));
+    input.type = type;
+    input.value = value;
+    input.required = type !== "checkbox";
+    input.setAttribute("aria-label", label + " " + order.id);
+    return input;
+  }
+  const name = field("text", order.name, "Customer");
+  name.maxLength = 60;
+  name.pattern = ".*\\S.*";
+  order.times.forEach((n, i) => {
+    const f = field("number", n, ["Print", "Finish", "Pack"][i]);
+    f.min = 1;
+    f.max = 480;
+  });
+  field("time", clock(order.due), "Due").min = "08:01";
+  field("checkbox", "priority", "Priority").checked = order.weight === 2;
+  const remove = el("button", el("td", row), "Remove");
+  remove.type = "button";
+  remove.onclick = () => {
+    row.remove();
+    limits();
+  };
+  limits();
+}
+$("add").onclick = () =>
+  editRow({
+    id: "BP-" + sequence++,
+    name: "",
+    times: [40, 30, 15],
+    due: 300,
+    weight: 1,
+  });
+$("edit").onclick = () => {
+  if (!$("scenario").reportValidity()) return;
+  $("editor").replaceChildren();
+  report.orders.forEach(editRow);
+  modal.showModal();
+};
+$("cancel").onclick = () => modal.close();
+$("orders").onsubmit = (e) => {
+  e.preventDefault();
+  const orders = Array.from($("editor").rows, (row) => {
+    const [name, a, b, c, due, priority] = row.querySelectorAll("input");
+    return {
+      id: row.dataset.id,
+      name: name.value.trim(),
+      times: [+a.value, +b.value, +c.value],
+      due: minutes(due.value),
+      weight: priority.checked ? 2 : 1,
+    };
+  });
+  modal.close();
+  run(orders);
+};
+$("edit").disabled = $("export").disabled = true;
+run(demo);

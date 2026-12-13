@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BatchProof · Production planner</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap flex">
+        <strong><i></i>BatchProof</strong><span>Production planner</span
+        ><button id="reset">Reset demo</button
+        ><a href="https://github.com/SurajSanap/batchproof">GitHub</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="flex title">
+        <div>
+          <small id="source">DEMO SHOP / SHIFT 01</small>
+          <h1>Recovery planner</h1>
+        </div>
+        <button id="edit">Edit orders</button
+        ><button class="primary" id="export">Export plan</button>
+      </div>
+      <form id="scenario" class="panel flex">
+        <div>
+          <b>Machine outage</b>
+          <p>Shift begins at 08:00</p>
+        </div>
+        <label>Machine<select id="machine"></select></label
+        ><label
+          >Starts at<input
+            type="time"
+            id="start"
+            min="08:00"
+            required
+            value="08:30" /></label
+        ><label
+          >Downtime (min)<input
+            type="number"
+            min="1"
+            max="480"
+            id="duration"
+            required
+            value="120" /></label
+        ><button class="primary">Replan shift</button>
+      </form>
+      <p id="message" role="status"></p>
+      <section id="stats" class="panel"></section>
+      <section class="panel">
+        <div class="flex strip">
+          <h2>Machine schedule</h2>
+          <div id="tabs">
+            <button data-plan="baseline">Original</button
+            ><button data-plan="disrupted">Keep queues</button
+            ><button data-plan="recovery">Recovery</button>
+          </div>
+        </div>
+        <div class="scroll"><div id="chart"></div></div>
+        <div class="legend flex">
+          <span><em></em>Downtime</span
+          ><span id="hint">Select a job to see its route</span
+          ><button id="clear" hidden>Clear selection</button>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="flex strip">
+          <h2>Order commitments</h2>
+          <span id="count"></span>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Due</th>
+                <th>Keep queues</th>
+                <th>Recovery</th>
+                <th>Delay saved</th>
+                <th>Recovery status</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer>
+        Plans are simulated locally. Priority orders carry twice the delay cost.
+        All times use a 24-hour clock.
+      </footer>
+    </main>
+    <dialog>
+      <form id="orders">
+        <div class="flex strip">
+          <h2>Edit orders</h2>
+          <button type="button" id="cancel">Cancel</button>
+        </div>
+        <p>
+          Enter processing minutes per stage and a same-day deadline. Mark
+          urgent orders as priority.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Print</th>
+                <th>Finish</th>
+                <th>Pack</th>
+                <th>Due</th>
+                <th>Priority</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="editor"></tbody>
+          </table>
+        </div>
+        <div class="flex strip">
+          <button type="button" id="add">Add order</button
+          ><button class="primary">Apply & replan</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
