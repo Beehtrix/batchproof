@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 
 const files = new Map([
   ["/", "index.html"],
-  ...["app.mjs", "solver.mjs", "worker.mjs", "style.css"].map((file) => [
+  ...["app.mjs", "solver.mjs", "worker.mjs", "style.css","studio.css","playback.mjs"].map((file) => [
     "/" + file,
     file,
   ]),

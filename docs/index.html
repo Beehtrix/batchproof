@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>BatchProof · Production planner</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="studio.css" />
   </head>
   <body>
     <header>
@@ -18,11 +19,37 @@
       <div class="flex title">
         <div>
           <small id="source">DEMO SHOP / SHIFT 01</small>
-          <h1>Recovery planner</h1>
+          <h1>Shift studio</h1>
         </div>
         <button id="edit">Edit orders</button
         ><button class="primary" id="export">Export plan</button>
       </div>
+      <section id="studio" class="panel">
+        <div class="flex strip">
+          <h2>Shop floor</h2>
+          <span id="watch">Recovery</span><span id="done"></span>
+        </div>
+        <div id="floor"></div>
+        <div class="flex" id="transport">
+          <button id="play" disabled>Play shift</button>
+          <output id="time" for="scrub">08:00</output>
+          <input
+            type="range"
+            id="scrub"
+            min="0"
+            max="480"
+            value="0"
+            aria-label="Shift time"
+            disabled
+          />
+          <select id="speed" aria-label="Playback speed">
+            <option value="5">0.5×</option>
+            <option value="10" selected>1×</option>
+            <option value="30">3×</option>
+          </select>
+          <button id="jump" disabled>Outage</button>
+        </div>
+      </section>
       <form id="scenario" class="panel flex">
         <div>
           <b>Machine outage</b>
