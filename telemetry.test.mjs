@@ -4,6 +4,43 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { server } from "./server.mjs";
+
+test("vibration history is isolated by machine and reset after gaps or unreliable readings", () => {
+  let feed = emptyFeed();
+  const observedAt = Date.now() - 7200000;
+  const reading = {
+    machine: 1,
+    state: "running",
+    quality: "good",
+    observedAt,
+    vibration: 1.3,
+    shiftMinute: 3,
+  };
+  assert.throws(() => ingest(feed, { ...reading, vibration: -1 }));
+  assert.throws(() => ingest(feed, { ...reading, shiftMinute: null }));
+  for (let i = 0; i < 93; i++) {
+    feed = ingest(feed, {
+      ...reading,
+      observedAt: observedAt + i * 60000,
+      shiftMinute: i + 3,
+    }).feed;
+  }
+  assert.equal(feed.histories[1].length, 90);
+  assert.equal(feed.histories[0].length, 0);
+  const last = feed.latest[1];
+  const { vibration, shiftMinute, ...unmeasured } = last;
+  assert.equal(ingest(feed, unmeasured).status, "conflict");
+  assert.equal(
+    ingest(feed, { ...last, observedAt: last.observedAt + 1, quality: "bad" })
+      .feed.histories[1].length,
+    0,
+  );
+  assert.equal(
+    ingest(feed, { ...last, observedAt: last.observedAt + 121000 }).feed
+      .histories[1].length,
+    1,
+  );
+});
 import { telemetry } from "./telemetry.mjs";
 import { condition, emptyFeed, ingest } from "./docs/readings.mjs";
 

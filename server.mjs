@@ -37,10 +37,10 @@ const types = {
 };
 let active = 0;
 
-function calculate(data) {
+function calculate(data, route) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL("./compute.mjs", import.meta.url), {
-      workerData: data,
+      workerData: { data, route },
     });
     worker.once("message", resolve);
     worker.once("error", reject);
@@ -76,7 +76,7 @@ export const server = createServer(async (req, res) => {
     return feed.subscribe(res);
   if (
     req.method !== "POST" ||
-    !["/api/plan", "/api/readings"].includes(req.url)
+    !["/api/plan", "/api/readings", "/api/maintenance"].includes(req.url)
   )
     return json(404, { error: "Unknown route" });
   if (req.headers["content-type"]?.split(";")[0] !== "application/json")
@@ -103,7 +103,7 @@ export const server = createServer(async (req, res) => {
   if (active >= 2) return json(503, { error: "Planner busy. Retry shortly." });
   active++;
   try {
-    const result = await calculate(data);
+    const result = await calculate(data, req.url);
     json(result.error ? 422 : 200, result);
   } catch {
     json(500, { error: "Planner unavailable" });

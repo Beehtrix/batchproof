@@ -23,6 +23,21 @@ export function ingest(feed, event, now = Date.now()) {
       "Use UTC epoch milliseconds within five seconds of the server clock or earlier.",
     );
   const reading = { machine, state, quality, observedAt };
+  if (event.vibration !== undefined || event.shiftMinute !== undefined) {
+    const { vibration, shiftMinute } = event;
+    if (
+      !Number.isFinite(vibration) ||
+      vibration <= 0 ||
+      vibration > 10000 ||
+      !Number.isInteger(shiftMinute) ||
+      shiftMinute < 0 ||
+      shiftMinute > 959
+    )
+      throw Error(
+        "Provide positive vibration RMS (mm/s, up to 10000) and shiftMinute (0–959).",
+      );
+    Object.assign(reading, { vibration, shiftMinute });
+  }
   if (state === "down") {
     if (
       !Number.isInteger(start) ||
@@ -41,18 +56,43 @@ export function ingest(feed, event, now = Date.now()) {
   if (previous && observedAt < previous.observedAt)
     return { status: "older", feed };
   if (previous && observedAt === previous.observedAt) {
-    const same = Object.entries(reading).every(
-      ([key, value]) => previous[key] === value,
-    );
+    const same =
+      Object.keys(previous).length === Object.keys(reading).length &&
+      Object.entries(reading).every(([key, value]) => previous[key] === value);
     return { status: same ? "duplicate" : "conflict", feed };
   }
   const latest = feed.latest.slice();
   latest[machine] = reading;
+  // Older gateway snapshots predate per-machine vibration histories.
+  const histories = feed.histories?.slice() ?? machines.map(() => []);
+  const prior = histories[machine];
+  const last = prior.at(-1);
+  if (
+    quality === "good" &&
+    state === "running" &&
+    reading.vibration !== undefined
+  ) {
+    const fresh =
+      last &&
+      observedAt - last.observedAt <= 120000 &&
+      reading.shiftMinute >= last.shiftMinute;
+    histories[machine] = [
+      ...(fresh ? prior : []),
+      {
+        observedAt,
+        vibration: reading.vibration,
+        shiftMinute: reading.shiftMinute,
+      },
+    ].slice(-90);
+  } else {
+    histories[machine] = [];
+  }
   return {
     status: "accepted",
     feed: {
       revision: feed.revision + 1,
       latest,
+      histories,
       history: [reading, ...feed.history].slice(0, 30),
     },
   };
