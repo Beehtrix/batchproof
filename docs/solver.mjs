@@ -181,7 +181,7 @@ function byDeadline(a, b) {
 // Each finish time under an extended outage is max(planned finish,
 // repair time + longest dependent path). Propagate that path through
 // both the job route and the machine queue in chronological order.
-function repairMargins(orders, outage, recovery) {
+function repairSlack(orders, outage, recovery) {
   const route = orders.map(() => -Infinity);
   const queue = machines.map(() => -Infinity);
   const repair = outage.start + outage.duration;
@@ -197,11 +197,44 @@ function repairMargins(orders, outage, recovery) {
       machine === outage.machine ? 0 : -Infinity,
     );
     route[job] = queue[machine] = path + duration;
-    if (step === 2 && end <= orders[job].due && Number.isFinite(route[job])) {
-      margins[job] = orders[job].due - repair - route[job];
+    if (step === 2 && Number.isFinite(route[job])) {
+      margins[job] = end - repair - route[job];
     }
   }
   return margins;
+}
+
+export function exposure({ orders, outage, recovery }, maxOverrun) {
+  if (!Number.isInteger(maxOverrun) || maxOverrun < 0 || maxOverrun > 480)
+    throw Error("Choose 0–480 extra minutes.");
+  const slack = repairSlack(orders, outage, recovery);
+  const packing = recovery.ops
+    .filter((op) => op.step === 2)
+    .sort((a, b) => a.job - b.job);
+  const shipments = packing.map(({ job, end }) => {
+    const due = orders[job].due;
+    const extra =
+      slack[job] === null ? 0 : Math.max(0, maxOverrun - slack[job]);
+    const delay = Math.max(0, end + extra - due);
+    const current = Math.max(0, end - due);
+    // For uniformly likely whole-minute overruns, extra lateness runs
+    // from 1 to (delay-current) after all downstream slack is consumed.
+    const increase = delay - current;
+    return {
+      job,
+      end: end + extra,
+      current,
+      delay,
+      missChance: current > 0 ? 1 : increase / (maxOverrun + 1),
+      expectedDelay:
+        current + (increase * (increase + 1)) / (2 * (maxOverrun + 1)),
+    };
+  });
+  return {
+    shipments,
+    expectedLate: shipments.reduce((total, s) => total + s.missChance, 0),
+    expectedMinutes: shipments.reduce((total, s) => total + s.expectedDelay, 0),
+  };
 }
 
 export function solve(orders, outage, policy = "priority") {
@@ -281,6 +314,11 @@ function recover(orders, outage, { seed, baseline }, policy) {
     baseline,
     disrupted,
     recovery,
-    repairMargins: repairMargins(orders, outage, recovery),
+    repairMargins: repairSlack(orders, outage, recovery).map((slack, i) => {
+      const end = recovery.ops.find((op) => op.job === i && op.step === 2).end;
+      return slack === null || end > orders[i].due
+        ? null
+        : slack + orders[i].due - end;
+    }),
   };
 }

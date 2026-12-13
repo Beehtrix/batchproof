@@ -138,7 +138,31 @@
           </table>
         </div>
       </section>
-      <p id="risk" class="panel legend"></p>
+      <section class="panel strip" id="uncertainty">
+        <div class="flex">
+          <h2>Repair overrun</h2>
+          <output id="extra" for="overrun"></output>
+        </div>
+        <p id="risk"></p>
+        <label
+          >Maximum extra downtime<input
+            id="overrun"
+            type="range"
+            min="0"
+            max="240"
+            step="5"
+            value="30"
+            disabled
+        /></label>
+        <div class="flex" id="forecast"></div>
+        <div id="affected"></div>
+        <p>
+          Assumes every whole-minute overrun from zero to the selected maximum
+          is equally likely. Machine assignments and queues stay fixed.
+          Percentages show the chance of missing each deadline under that
+          assumption.
+        </p>
+      </section>
       <footer>
         Plans are simulated locally. Priority orders carry twice the delay cost.
         All times use a 24-hour clock.

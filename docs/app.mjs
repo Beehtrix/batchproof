@@ -1,4 +1,4 @@
-import { machines, demo, policies } from "./solver.mjs";
+import { machines, demo, policies, exposure } from "./solver.mjs";
 import { playback } from "./playback.mjs";
 import { setupLibrary } from "./library.mjs";
 import { setupStress } from "./stress.mjs";
@@ -196,7 +196,52 @@ function draw() {
     choose,
   });
 }
+function showExposure() {
+  const minutes = Number($("overrun").value);
+  const { shipments, expectedLate, expectedMinutes } = exposure(
+    report,
+    minutes,
+  );
+  const latest = report.outage.start + report.outage.duration + minutes;
+  $("extra").textContent =
+    "Up to " + minutes + " min · Restart by " + clock(latest);
+  $("forecast").replaceChildren();
+  for (const [label, value] of [
+    ["Expected late orders", expectedLate.toFixed(1)],
+    ["Expected total delay", expectedMinutes.toFixed(1) + " min"],
+    [
+      "Late at maximum",
+      shipments.filter((s) => s.delay).length + " / " + shipments.length,
+    ],
+  ]) {
+    const item = el("div", $("forecast"));
+    el("p", item, label);
+    el("b", item, value);
+  }
+  const affected = $("affected");
+  affected.replaceChildren();
+  for (const item of shipments.filter((s) => s.delay > s.current)) {
+    const row = el("div", affected);
+    const name = el("b", row, report.orders[item.job].name);
+    const bar = el("progress", row);
+    bar.value = item.missChance;
+    bar.setAttribute("aria-label", name.textContent + " deadline risk");
+    el(
+      "span",
+      row,
+      (100 * item.missChance).toFixed(1) +
+        "% · Up to " +
+        item.delay +
+        " min late",
+    );
+  }
+  if (!affected.children.length)
+    el("p", affected, "No additional delay within this range.");
+}
+$("overrun").oninput = showExposure;
 function render() {
+  $("overrun").disabled = false;
+  showExposure();
   const { orders, recovery: r, disrupted: d } = report;
   $("stats").replaceChildren();
   for (const [title, value, note] of [
