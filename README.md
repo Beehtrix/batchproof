@@ -2,7 +2,36 @@
 
 A scheduling and disruption recovery workbench for small print shops. When a press stops mid-shift, decide which jobs to reroute, which commitments are exposed and how much schedule churn the recovery requires.
 
-## Release plan
+[Open the live planner](https://surajsanap.github.io/batchproof/) · [Merged milestones](https://github.com/SurajSanap/batchproof/pulls?q=is%3Apr+is%3Amerged)
+
+## Try a recovery
+
+The demo starts with a two-hour Press A outage at 08:30. Switch between Original, Keep queues and Recovery to inspect the impact. Select a colored operation to trace its order. Edit orders to change processing times, deadlines or priorities. Replan after changing downtime. Summary cards and commitments always compare recovery with queue replay.
+
+The public app computes in a browser worker. Edits live in memory until reset or reload. Export a JSON plan to keep the inputs and all three schedules. Customer names appear in exports.
+
+## Local server and automation
+
+Run `node server.mjs` with Node 22+ and open http://127.0.0.1:8787. The local server serves the board, GET /health and POST /api/plan. The GitHub Pages deployment serves the browser app only.
+
+Replay an exported plan from the directory containing the download.
+
+```sh
+curl -H "Content-Type: application/json" --data-binary @batchproof-plan.json http://127.0.0.1:8787/api/plan
+```
+
+The request only needs the following two fields.
+
+```json
+{
+  "orders": [{"id":"A1","name":"Atlas","times":[50,30,20],"due":150,"weight":2}],
+  "outage": {"machine":0,"start":30,"duration":120}
+}
+```
+
+Supply 1–20 unique orders. Stage times and downtime range from 1 to 480 minutes. Weight is 1 or 2. Due times are 1–1440 minutes after 08:00. Machine indices 0–4 follow the board from top to bottom. Operation job indices follow input order. Each result includes unweighted total lateness in `minutes` and weighted lateness in `penalty`. An improvement in weighted lateness can increase unweighted delay. The API caps requests at 64 KiB and runs up to two worker threads concurrently. Retry HTTP 503 responses after other plans finish.
+
+## Release milestones
 
 1. Build a finite-capacity scheduler and a simulator for replaying the original queues under downtime. Verify precedence, resource exclusivity and frozen work.
 2. Give dispatchers an editable order book, machine timeline, breakdown controls and plan comparison.
