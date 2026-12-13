@@ -15,6 +15,7 @@ const files = new Map([
     "library.mjs",
     "stress.mjs",
     "dispatch.mjs",
+    "challenge.mjs",
   ].map((file) => ["/" + file, file]),
 ]);
 const types = { html: "text/html", css: "text/css", mjs: "text/javascript" };

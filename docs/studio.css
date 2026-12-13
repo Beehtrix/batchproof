@@ -616,3 +616,87 @@ header nav button[aria-pressed="true"] {
     font-size: 11px;
   }
 }
+#challenge {
+  width: min(730px, 95%);
+}
+.brief {
+  margin: 0 22px;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 95% 0, #4c438e, transparent 55%), #191b39;
+  color: white;
+  border-radius: 14px;
+}
+.brief small {
+  color: #8ff2d5;
+}
+.brief h2 {
+  font-size: 25px;
+  margin: 6px 0;
+}
+#challenge .brief p {
+  color: #e5e6ff;
+  padding: 0;
+}
+#options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 20px 22px;
+}
+#options button {
+  display: grid;
+  text-align: left;
+  gap: 8px;
+  padding: 14px;
+  animation: rise 0.28s both;
+}
+#options span {
+  font-weight: 400;
+}
+#options strong {
+  font-size: 17px;
+}
+#options button:disabled {
+  opacity: 1;
+}
+#options .winner {
+  background: #ddfaef;
+  border-color: #4ebd93;
+  color: #10654d;
+}
+#options .picked {
+  outline: 2px solid #634de4;
+  outline-offset: 2px;
+}
+#score {
+  margin-right: auto;
+}
+@media (max-width: 570px) {
+  #options {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+  #options button {
+    grid-template-columns: repeat(3, 1fr);
+    font-size: 13px;
+    padding: 10px;
+  }
+  #options b,
+  #options strong {
+    grid-column: 1/-1;
+  }
+  .brief {
+    margin: 0 12px;
+    padding: 12px;
+  }
+  .brief h2 {
+    font-size: 20px;
+  }
+  #challenge .strip {
+    padding: 12px;
+  }
+  header nav button {
+    padding: 8px;
+  }
+}
