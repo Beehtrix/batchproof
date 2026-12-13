@@ -34,7 +34,7 @@
       </div>
       <section id="studio" class="panel">
         <div class="flex strip">
-          <h2>Shop floor</h2>
+          <h2>Shift simulation</h2>
           <span id="watch">Recovery</span><span id="done"></span>
         </div>
         <div id="floor"></div>
@@ -58,6 +58,33 @@
           <button id="jump" disabled>Outage</button>
         </div>
       </section>
+      <details id="monitor" class="panel">
+        <summary>
+          <b>Machine signals</b><span id="signalSource"></span
+          ><span id="signalStatus"></span>
+        </summary>
+        <div class="signalBody">
+          <div class="flex">
+            <p id="signalInfo"></p>
+            <button id="switchFeed" hidden>Try demo</button
+            ><button id="sample">Start demo</button>
+          </div>
+          <div id="sensors"></div>
+          <div id="decision" class="flex">
+            <div>
+              <b id="incident"></b>
+              <p id="proposal" role="status"></p>
+            </div>
+            <button id="applySignal" class="primary" hidden>
+              Apply to studio
+            </button>
+          </div>
+          <details>
+            <summary>Recent readings</summary>
+            <div id="events"></div>
+          </details>
+        </div>
+      </details>
       <form id="scenario" class="panel flex">
         <div>
           <b>Machine outage</b>
@@ -83,7 +110,9 @@
         ><button class="primary">Replan shift</button>
       </form>
       <p id="message" role="status"></p>
-      <p id="connection" role="status" hidden>Offline mode · Saved scenarios are available on this device.</p>
+      <p id="connection" role="status" hidden>
+        Offline mode · Saved scenarios are available on this device.
+      </p>
       <section id="stats" class="panel"></section>
       <section class="panel flex strip" id="stress">
         <div>

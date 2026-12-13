@@ -13,6 +13,8 @@ const files = [
   "studio.css",
   "style.css",
   "worker.mjs",
+  "monitor.mjs",
+  "readings.mjs",
 ];
 const allowed = new Set(files.map((path) => new URL(path, scope).href));
 self.addEventListener("install", (event) => {

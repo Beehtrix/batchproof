@@ -11,6 +11,44 @@ async function verify(page, url) {
   await page.waitForSelector(".offline");
   const text = (selector) => page.locator(selector).innerText();
   const click = (selector) => page.locator(selector).first().click();
+  await click("#monitor > summary");
+  if (new URL(url).hostname === "127.0.0.1") {
+    const send = async (state, quality = "good") => {
+      const response = await page.request.post(
+        new URL("/api/readings", url).href,
+        {
+          data: {
+            machine: 1,
+            observedAt: Date.now(),
+            state,
+            quality,
+            start: 75,
+            duration: 85,
+          },
+        },
+      );
+      assert.equal(response.status(), 200);
+    };
+    await send("down", "uncertain");
+    await page.waitForSelector('[data-state="unverified"]');
+    assert.equal(await page.isVisible("#applySignal"), false);
+    await send("down");
+    await page.waitForSelector("#applySignal:visible");
+    assert.match(await text("#incident"), /Press B/);
+    await send("running");
+    await page.waitForSelector("#applySignal", { state: "hidden" });
+    await click("#switchFeed");
+  }
+  await click("#sample");
+  await click("#sample");
+  await click("#applySignal");
+  await page.waitForSelector("#duration:enabled");
+  assert.equal(await page.inputValue("#duration"), "90");
+  await click("#sample");
+  await page.waitForSelector("#applySignal", { state: "hidden" });
+  await click("#monitor > summary");
+  await click("#reset");
+  await page.waitForSelector("#duration:enabled");
   await page.fill("#overrun", "0");
   assert.match(await text("#forecast"), /55\.0 min/);
   await page.fill("#overrun", "60");

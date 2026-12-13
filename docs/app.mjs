@@ -4,6 +4,7 @@ import { setupLibrary } from "./library.mjs";
 import { setupStress } from "./stress.mjs";
 import { setupDispatch } from "./dispatch.mjs";
 import { setupChallenge } from "./challenge.mjs";
+import { setupMonitor } from "./monitor.mjs";
 setupChallenge();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
@@ -77,6 +78,7 @@ const resetStress = setupStress(
 );
 function run(orders) {
   if (!$("scenario").reportValidity()) return;
+  updateMonitor(null);
   resetStress();
   $("dispatchTab").disabled = true;
   const outage = {
@@ -90,6 +92,7 @@ function run(orders) {
   $("library").disabled = $("export").disabled = $("edit").disabled = true;
   for (const control of $("scenario").elements) control.disabled = true;
   function finish(message) {
+    updateMonitor(report);
     $("testShift").disabled = !report;
     $("dispatchTab").disabled = !report;
     for (const control of $("scenario").elements) control.disabled = false;
@@ -418,15 +421,13 @@ $("orders").onsubmit = (e) => {
   run(orders);
 };
 $("edit").disabled = $("export").disabled = true;
-setupLibrary(
-  () => report,
-  ({ orders, outage, policy }) => {
-    $("policy").value = policy;
-    $("machine").value = outage.machine;
-    $("duration").value = outage.duration;
-    $("start").value = clock(outage.start);
-    run(orders);
-  },
-  clock,
-);
+function loadPlan({ orders, outage, policy }) {
+  $("policy").value = policy;
+  $("machine").value = outage.machine;
+  $("duration").value = outage.duration;
+  $("start").value = clock(outage.start);
+  run(orders);
+}
+setupLibrary(() => report, loadPlan, clock);
+const updateMonitor = setupMonitor(loadPlan, clock);
 run(demo);

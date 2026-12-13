@@ -54,6 +54,10 @@ Supply 1–20 unique orders. Stage times and downtime range from 1 to 480 minute
 
 ## Machine data gateway
 
+Open **Machine signals** in the [public studio](https://surajsanap.github.io/batchproof/) and select **Start demo**. Press A goes down after three seconds. Review the simulated queue delay and machine moves, then select **Apply to studio**. Select **Report repair** to clear the signal. The applied scenario remains available for analysis. Demo events stay inside the tab.
+
+The local Node studio connects automatically to the gateway. An active outage previews a new schedule using the displayed orders and recovery goal. The simulation assumes work followed the baseline up to the supplied outage minute. Apply replaces the studio outage. The software never sends commands to equipment. Stale, uncertain and bad readings cannot initiate a preview. Disconnection and multiple confirmed outages suspend the recommendation. Reconnection refreshes the full snapshot.
+
 Run `node server.mjs` on the computer running your data adapter. Send one JSON reading per POST to `http://127.0.0.1:8787/api/readings`. Try this synthetic Press A incident in PowerShell on a test instance.
 
 ```powershell
