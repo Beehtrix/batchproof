@@ -44,6 +44,61 @@ export function setupMaintenance({ clock, minutes, getReport, apply }) {
     canPlan = false,
     deadline;
   const limits = new Map();
+  const alerts = $("conditionAlerts");
+  let alertKey = "";
+  function updateAlerts() {
+    const next = [];
+    if (gateway?.connected && !gateway.demoMode) {
+      const now = Date.now() + gateway.offset;
+      const { latest, histories } = gateway.feed;
+      for (const [machine, reading] of latest.entries()) {
+        if (
+          condition(reading, now) !== "running" ||
+          !histories?.[machine]?.length
+        )
+          continue;
+        const threshold = Number(limits.get("live-" + machine));
+        const trend = assessTrend(
+          histories[machine],
+          threshold >= 0.001 && threshold <= 10000 ? threshold : undefined,
+        );
+        if (!trend.anomaly && trend.status !== "limit") continue;
+        const detail =
+          trend.minutes > 0
+            ? "Projected limit at " + clock(reading.shiftMinute + trend.minutes)
+            : labels[trend.status];
+        next.push({ machine, detail, vibration: reading.vibration });
+      }
+    }
+    const key = JSON.stringify(next);
+    if (key === alertKey) return;
+    alertKey = key;
+    alerts.replaceChildren();
+    for (const item of next) {
+      const row = document.createElement("div");
+      row.className = "flex panel strip";
+      const text = document.createElement("b");
+      text.textContent =
+        machines[item.machine] +
+        " · " +
+        item.detail +
+        " · " +
+        item.vibration.toFixed(3) +
+        " mm/s";
+      const button = document.createElement("button");
+      button.textContent = "Review vibration";
+      button.onclick = () => {
+        if ($("healthTab").disabled) return;
+        source.value = "live";
+        asset.value = item.machine;
+        changeSource();
+        $("healthTab").click();
+        switchView(false);
+      };
+      row.append(text, button);
+      alerts.append(row);
+    }
+  }
   machines.forEach((name, i) => asset.add(new Option(name, i)));
   if (local) source.add(new Option("Local gateway", "live"));
   function demo() {
@@ -146,7 +201,7 @@ export function setupMaintenance({ clock, minutes, getReport, apply }) {
       report.orders.length + " orders · " + policies[report.policy];
     const limit = target.validity.valid ? +target.value : null;
     const latest = series.at(-1);
-    const trend = limit && latest ? assessTrend(series, limit) : null;
+    const trend = latest ? assessTrend(series, limit ?? undefined) : null;
     const count = trend?.count ?? series.length;
     $("sampleCount").textContent =
       machines[+asset.value] + " · " + count + " readings";
@@ -162,10 +217,9 @@ export function setupMaintenance({ clock, minutes, getReport, apply }) {
           ? "Review now"
           : trend.minutes + " min";
     $("trendReason").textContent = trend
-      ? explanations[trend.status]
-      : latest
-        ? "Use the limit for this machine and operating condition."
-        : note;
+      ? explanations[trend.status] +
+        (limit ? "" : " Enter a service limit to plan a stop.")
+      : note;
     $("currentRms").textContent = latest
       ? latest.vibration.toFixed(3) + " mm/s"
       : "—";
@@ -181,7 +235,7 @@ export function setupMaintenance({ clock, minutes, getReport, apply }) {
     last.value = clock(Math.min(deadline, now + 180));
     last.min = first.min;
     first.max = last.max = clock(deadline);
-    canPlan = Boolean(trend) && trend.status !== "limit";
+    canPlan = Boolean(limit && trend) && trend.status !== "limit";
     $("rank").disabled = !canPlan;
     if (trend?.minutes > 0)
       summary.textContent =
@@ -193,7 +247,7 @@ export function setupMaintenance({ clock, minutes, getReport, apply }) {
     else if (trend?.minutes === 0)
       summary.textContent =
         "Service limit reached. Automatic window search paused.";
-    else if (trend)
+    else if (canPlan)
       summary.textContent =
         "Manual planning range. No reliable time-to-limit estimate.";
   }
@@ -204,6 +258,7 @@ export function setupMaintenance({ clock, minutes, getReport, apply }) {
   asset.onchange = source.onchange = changeSource;
   target.oninput = () => {
     limits.set(limitKey(), target.value);
+    updateAlerts();
     refresh(true);
   };
   $("openFile").onclick = () => $("sensorFile").click();
@@ -327,12 +382,14 @@ export function setupMaintenance({ clock, minutes, getReport, apply }) {
     });
   };
   setInterval(() => {
+    if (local) updateAlerts();
     if (source.value === "live") refresh();
   }, 1000);
   $("reset").addEventListener("click", () => {
     source.value = "rising";
     asset.value = "0";
     limits.clear();
+    updateAlerts();
     target.value = "3.8";
     $("serviceDuration").value = "30";
     switchView(false);
@@ -343,6 +400,7 @@ export function setupMaintenance({ clock, minutes, getReport, apply }) {
     close: cancel,
     feed: (next) => {
       gateway = next;
+      updateAlerts();
       if (source.value === "live") refresh();
     },
   };
