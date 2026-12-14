@@ -28,7 +28,7 @@ test("vibration history is isolated by machine and reset after gaps or unreliabl
   assert.equal(feed.histories[1].length, 90);
   assert.equal(feed.histories[0].length, 0);
   const last = feed.latest[1];
-  const { vibration, shiftMinute, ...unmeasured } = last;
+  const { vibration: _vibration, shiftMinute: _shiftMinute, ...unmeasured } = last;
   assert.equal(ingest(feed, unmeasured).status, "conflict");
   assert.equal(
     ingest(feed, { ...last, observedAt: last.observedAt + 1, quality: "bad" })

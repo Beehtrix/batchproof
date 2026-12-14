@@ -34,10 +34,12 @@ GitHub Pages publishes the contents of docs/. Use relative URLs under the projec
 
 ## Check your work
 
-Run `npm test` for the Node suite. For browser tests, install Google Chrome, then run the following from the repository root.
+Run `npm test` for the Node suite. The required verify job also runs Oxlint's JavaScript correctness checks and annotates findings on GitHub. To reproduce the checks locally, install Google Chrome for the browser suite and run the following from the repository root.
 
 ```sh
 npm ci --ignore-scripts
+npm run lint
+npm test
 npm run test:browser
 git diff --check
 ```

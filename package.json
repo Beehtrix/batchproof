@@ -2,11 +2,17 @@
   "name": "batchproof",
   "private": true,
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server.mjs",
+    "lint": "oxlint -D correctness .",
     "test": "node --test",
     "test:browser": "node tests/browser.cjs"
   },
-  "devDependencies": { "playwright-core": "1.66.0" }
+  "devDependencies": {
+    "oxlint": "1.97.0",
+    "playwright-core": "1.66.0"
+  }
 }

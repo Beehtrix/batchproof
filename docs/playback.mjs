@@ -3,7 +3,7 @@ const byId = (id) => document.getElementById(id);
 const slider = byId("scrub");
 const play = byId("play");
 const floor = byId("floor");
-const stations = machines.map((name, i) => {
+const stations = machines.map((name) => {
   const button = document.createElement("button");
   button.className = "station";
   button.innerHTML =
