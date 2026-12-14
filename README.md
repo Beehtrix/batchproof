@@ -145,6 +145,10 @@ Time is integer minutes from shift start. Each order flows through printing, fin
 
 The solver explores different dispatch sequences and machine assignments using bounded beam search. Its default objective prioritizes weighted minutes late, then missed deadlines, reassignment count and makespan. Replaying the original queues supplies a feasible fallback. Results are heuristic. Setup, material availability, staffing and shift breaks are outside this model.
 
+## Support BatchProof
+
+If BatchProof helps you plan a shift, you can support its maintainer, Suraj Sanap, through [GitHub Sponsors](https://github.com/sponsors/SurajSanap) or [Ko-fi](https://ko-fi.com/surajsanap17581). Sponsorship is optional. Bug reports, examples and code contributions are welcome too.
+
 ## License and data attribution
 
 BatchProof code and documentation use the [MIT license](LICENSE). The research dataset and upstream feature table retain their providers’ terms. See the [benchmark attribution and reproduction steps](#bearing-research-benchmark) for the sources behind the derived indicators in docs/benchmark.json.
