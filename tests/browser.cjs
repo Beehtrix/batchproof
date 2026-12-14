@@ -174,6 +174,15 @@ async function verify(page, url) {
   await page.locator("#editor input[type=text]").last().fill("Night shift");
   await click("#orders .primary");
   await page.waitForSelector("#rows tr:nth-child(9)");
+  const nonPriorityAria = await page.locator("#rows tr").nth(8).locator("td").nth(1).ariaSnapshot();
+  assert.doesNotMatch(nonPriorityAria, /Priority|★/);
+  await click("#edit");
+  await page.locator("#editor input[type=checkbox]").last().check();
+  await click("#orders .primary");
+  await page.locator("#rows tr").nth(8).locator(".sr-only").waitFor({ state: "attached" });
+  const priorityAria = await page.locator("#rows tr").nth(8).locator("td").nth(1).ariaSnapshot();
+  assert.match(priorityAria, /Night shift Priority/);
+  assert.doesNotMatch(priorityAria, /★/);
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     click("#export"),

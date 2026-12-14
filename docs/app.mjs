@@ -312,8 +312,14 @@ function render() {
     const button = el("button", el("td", row), o.id);
     button.style.background = colors[i % colors.length];
     button.onclick = () => choose(i);
+    const nameCell = el("td", row, o.name);
+    if (o.weight === 2) {
+      const star = el("span", nameCell, " ★");
+      star.setAttribute("aria-hidden", "true");
+      const sr = el("span", nameCell, " Priority");
+      sr.className = "sr-only";
+    }
     for (const value of [
-      o.name + (o.weight === 2 ? " ★" : ""),
       clock(o.due),
       clock(end(d)),
       clock(end(r)),
