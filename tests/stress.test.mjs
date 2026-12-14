@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { solve, stressTest, demo } from "./docs/solver.mjs";
+import { solve, stressTest, demo } from "../docs/solver.mjs";
 for (const duration of [1, 37, 120, 479, 480]) {
   test("stress estimates stay feasible around " + duration + " minutes", () => {
     const outage = { machine: 0, start: 30, duration };

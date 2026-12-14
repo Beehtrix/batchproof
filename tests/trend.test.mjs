@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assessTrend } from "./docs/trend.mjs";
+import { assessTrend } from "../docs/trend.mjs";
 
 const baseline = [1, 1.02, 0.98, 1, 1.01, 1, 0.99, 1];
 const ramp = [1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8];

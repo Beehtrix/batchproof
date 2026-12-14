@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demo, solve } from "./docs/solver.mjs";
-import { maintenanceWindows } from "./docs/windows.mjs";
+import { demo, solve } from "../docs/solver.mjs";
+import { maintenanceWindows } from "../docs/windows.mjs";
 
 const orders = [{ ...demo[0], times: [20, 20, 20], due: 60 }];
 const options = { machine: 4, duration: 10, earliest: 0, latest: 80 };

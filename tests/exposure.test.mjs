@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { solve, demo, exposure } from "./docs/solver.mjs";
+import { solve, demo, exposure } from "../docs/solver.mjs";
 
 // Independent minute-by-minute replay of fixed queues for the risk model.
 function replay(plan, extra) {

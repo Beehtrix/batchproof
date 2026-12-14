@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseHistory, demoHistory } from "./docs/vibration.mjs";
-import { assessTrend } from "./docs/trend.mjs";
+import { parseHistory, demoHistory } from "../docs/vibration.mjs";
+import { assessTrend } from "../docs/trend.mjs";
 
 test("sample CSV reproduces the rising example", () => {
   const data = parseHistory(
     readFileSync(
-      new URL("./docs/sample-vibration.csv", import.meta.url),
+      new URL("../docs/sample-vibration.csv", import.meta.url),
       "utf8",
     ),
   );

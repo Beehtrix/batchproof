@@ -1,0 +1,28 @@
+name: Bug report
+description: Describe a reproducible problem in BatchProof.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic orders and readings. Report security concerns privately through the Security tab.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Hosted or local, OS, browser or Node version, commit if known
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Start from Reset demo where possible. Include machine, time, duration and policy.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual results
+      description: Include relevant error messages or screenshots with private details removed.
+    validations:
+      required: true

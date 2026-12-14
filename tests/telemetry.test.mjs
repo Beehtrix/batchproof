@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { server } from "./server.mjs";
+import { server } from "../server.mjs";
 
 test("vibration history is isolated by machine and reset after gaps or unreliable readings", () => {
   let feed = emptyFeed();
@@ -41,8 +41,8 @@ test("vibration history is isolated by machine and reset after gaps or unreliabl
     1,
   );
 });
-import { telemetry } from "./telemetry.mjs";
-import { condition, emptyFeed, ingest } from "./docs/readings.mjs";
+import { telemetry } from "../telemetry.mjs";
+import { condition, emptyFeed, ingest } from "../docs/readings.mjs";
 
 const event = {
   machine: 0,

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { solve, demo } from "./docs/solver.mjs";
+import { solve, demo } from "../docs/solver.mjs";
 test("recovery objectives share the original schedule and respect constraints", () => {
   const outage = { machine: 0, start: 30, duration: 120 };
   const standard = solve(demo, outage);

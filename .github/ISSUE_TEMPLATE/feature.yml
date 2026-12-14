@@ -1,0 +1,25 @@
+name: Feature proposal
+description: Suggest a workflow, research improvement or new capability.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Who needs this and why?
+      description: Describe the decision or task that is difficult today.
+    validations:
+      required: true
+  - type: textarea
+    id: approach
+    attributes:
+      label: Proposed behavior
+      description: Include a concrete example, constraints and alternatives considered.
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: How could a contributor verify the improvement?
+      description: Suggest acceptance criteria, a sample scenario or a measurable baseline.
+    validations:
+      required: true

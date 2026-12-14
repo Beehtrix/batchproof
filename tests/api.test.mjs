@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { server } from "./server.mjs";
-import { demo, solve } from "./docs/solver.mjs";
+import { server } from "../server.mjs";
+import { demo, solve } from "../docs/solver.mjs";
 
 test("HTTP replay matches browser engine and rejects invalid requests", async (t) => {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));

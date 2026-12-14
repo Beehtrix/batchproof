@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inputs } from "./docs/library.mjs";
-import { demo } from "./docs/solver.mjs";
+import { inputs } from "../docs/library.mjs";
+import { demo } from "../docs/solver.mjs";
 const plan = { orders: demo, outage: { machine: 0, start: 30, duration: 120 } };
 test("imports discard stored results and extraneous fields", () => {
   assert.deepEqual(
