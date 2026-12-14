@@ -6,6 +6,7 @@ import { setupDispatch } from "./dispatch.mjs";
 import { setupChallenge } from "./challenge.mjs";
 import { setupMonitor } from "./monitor.mjs";
 import { setupMaintenance } from "./maintenance.mjs";
+import { setupHome } from "./home.mjs";
 setupChallenge();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
@@ -83,6 +84,7 @@ function run(orders, planned = false) {
   updateMonitor(null);
   resetStress();
   $("dispatchTab").disabled = true;
+  $("plans").disabled = true;
   $("healthTab").disabled = true;
   const outage = {
     machine: +$("machine").value,
@@ -96,9 +98,13 @@ function run(orders, planned = false) {
   $("library").disabled = $("export").disabled = $("edit").disabled = true;
   for (const control of $("scenario").elements) control.disabled = true;
   function finish(message) {
+    $("boot").hidden = true;
+    $("homeTab").disabled = !report;
+    if (message && !$("home").hidden) navigate("studio");
     updateMonitor(report);
     $("testShift").disabled = !report;
     $("dispatchTab").disabled = !report;
+    $("plans").disabled = !report;
     $("healthTab").disabled = !report;
     for (const control of $("scenario").elements) control.disabled = false;
     $("message").textContent = message;
@@ -120,6 +126,7 @@ function run(orders, planned = false) {
         ? "DEMO SHOP / SHIFT 01"
         : "CUSTOM ORDERS / SHIFT 01";
     render();
+    home.refresh(data);
     if (pendingLink) openLink();
   };
   worker.postMessage({ orders, outage, policy: $("policy").value });
@@ -128,12 +135,8 @@ function choose(i) {
   selected = selected === i ? -1 : i;
   draw();
 }
-function draw() {
-  const { orders, outage } = report,
-    plan = report[view];
-  document
-    .querySelectorAll("[data-plan]")
-    .forEach((b) => b.setAttribute("aria-pressed", b.dataset.plan === view));
+function timeline(chart, view, selected, onSelect) {
+  const { orders, outage } = report, plan = report[view];
   const extent = Math.max(
     report.disrupted.span,
     report.recovery.span,
@@ -143,7 +146,6 @@ function draw() {
   const tick = Math.ceil(extent / 600) * 60;
   const horizon = Math.ceil(extent / tick) * tick;
   const pct = (n) => (100 * n) / horizon + "%";
-  const chart = $("chart");
   chart.replaceChildren();
   chart.style.setProperty("--tick", pct(tick));
   function lane(name) {
@@ -184,7 +186,7 @@ function draw() {
       node.style.background = colors[job % colors.length];
       if (selected !== -1)
         node.classList.add(selected === job ? "selected" : "muted");
-      node.onclick = () => choose(job);
+      node.onclick = () => onSelect(job);
     }
   }
   const until = outage.start + outage.duration;
@@ -200,6 +202,14 @@ function draw() {
       block(machine, until, end, job);
     } else block(machine, start, end, job);
   }
+  return horizon;
+}
+function draw() {
+  const { orders, outage } = report, plan = report[view];
+  document
+    .querySelectorAll("[data-plan]")
+    .forEach((b) => b.setAttribute("aria-pressed", b.dataset.plan === view));
+  const horizon = timeline($("chart"), view, selected, choose);
   $("hint").textContent =
     selected < 0
       ? "Select a job to see its route"
@@ -461,10 +471,11 @@ const maintenance = setupMaintenance({
   },
 });
 function navigate(page) {
+  $("home").hidden = page !== "home";
   document.querySelector("main").hidden = page !== "studio";
   $("dispatch").hidden = page !== "dispatch";
   $("maintenance").hidden = page !== "health";
-  for (const name of ["studio", "dispatch", "health"])
+  for (const name of ["home", "studio", "dispatch", "health"])
     $(name + "Tab").setAttribute("aria-pressed", page === name);
   if (page === "health") maintenance.open();
   else maintenance.close();
@@ -473,7 +484,7 @@ function navigate(page) {
     ["#maintenance", "#bearing-lab"].includes(location.hash)
   )
     history.replaceState(null, "", location.pathname + location.search);
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 function openLink() {
   pendingLink = $("healthTab").disabled;
@@ -485,7 +496,12 @@ function openLink() {
   }
 }
 window.addEventListener("hashchange", openLink);
-for (const name of ["studio", "dispatch", "health"])
+for (const name of ["home", "studio", "dispatch", "health"])
   $(name + "Tab").onclick = () => navigate(name);
 const updateMonitor = setupMonitor(loadPlan, clock, maintenance.feed);
+const home = setupHome(clock, navigate, timeline, (mode, job) => {
+  view = mode;
+  selected = job;
+  draw();
+});
 run(demo);

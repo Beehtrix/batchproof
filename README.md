@@ -26,7 +26,9 @@ Follow the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through
 
 ## Try a recovery
 
-The demo starts with a two-hour Press A outage at 08:30. Switch between Original, Keep queues and Recovery to inspect the impact. Select a colored operation to trace its order. Edit orders to change processing times, deadlines or priorities. Replan after changing downtime. Summary cards and commitments always compare recovery with queue replay.
+Home opens with a two-hour Press A outage at 08:30. Compare Original, Disrupted and Recovery to see how the shift changes. Disrupted keeps the original queues through the stop. Pick a colored operation, then select **Trace in studio** to follow that order. **Help** searches the built-in guides and takes you to the relevant controls, even offline.
+
+In Studio, edit orders to change processing times, deadlines or priorities. Replan after changing downtime. Studio summary cards and commitments always compare recovery with queue replay.
 
 Press Play shift to follow the five machines, or scrub to a specific minute. Select a working machine to trace its order, an offline machine to jump to restart, or an idle machine to find its next job. The schedule tabs also change playback. Normal speed advances ten simulated minutes per second.
 

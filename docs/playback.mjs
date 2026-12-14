@@ -24,6 +24,7 @@ function pause() {
   floor.classList.remove("playing");
 }
 byId("dispatchTab").addEventListener("click", pause);
+byId("homeTab").addEventListener("click", pause);
 byId("healthTab").addEventListener("click", pause);
 byId("challengeTab").addEventListener("click", pause);
 function paint() {
