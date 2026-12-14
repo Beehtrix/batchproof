@@ -1,0 +1,12 @@
+{
+  "name": "batchproof",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "devDependencies": { "playwright-core": "1.66.0" }
+}

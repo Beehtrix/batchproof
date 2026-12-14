@@ -1,8 +1,28 @@
 # BatchProof
 
+[![Planner checks](https://github.com/SurajSanap/batchproof/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/SurajSanap/batchproof/actions/workflows/check.yml) [![License MIT](https://img.shields.io/badge/license-MIT-5140bd)](LICENSE)
+
 A scheduling and disruption recovery workbench for small print shops. When a press stops mid-shift, decide which jobs to reroute, which commitments are exposed and how much schedule churn the recovery requires.
 
 [Open the live planner](https://surajsanap.github.io/batchproof/) · [Merged milestones](https://github.com/SurajSanap/batchproof/pulls?q=is%3Apr+is%3Amerged)
+
+## Get started
+
+Use Node.js 22 or later. The planner runs locally without API keys or a database.
+
+```sh
+git clone https://github.com/SurajSanap/batchproof.git
+cd batchproof
+npm start
+```
+
+Open http://127.0.0.1:8787. Run `npm test` in another terminal. The [contributor guide](CONTRIBUTING.md) covers browser tests, the project layout and pull requests.
+
+## Join the project
+
+Pick a [good first issue](https://github.com/SurajSanap/batchproof/labels/good%20first%20issue), browse [requests for help](https://github.com/SurajSanap/batchproof/labels/help%20wanted), or [report a bug or propose a feature](https://github.com/SurajSanap/batchproof/issues/new/choose). Design, accessibility, documentation and research contributions are welcome.
+
+Follow the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [security policy](SECURITY.md).
 
 ## Try a recovery
 
@@ -125,4 +145,6 @@ Time is integer minutes from shift start. Each order flows through printing, fin
 
 The solver explores different dispatch sequences and machine assignments using bounded beam search. Its default objective prioritizes weighted minutes late, then missed deadlines, reassignment count and makespan. Replaying the original queues supplies a feasible fallback. Results are heuristic. Setup, material availability, staffing and shift breaks are outside this model.
 
-Run `node --test` on Node 22+.
+## License and data attribution
+
+BatchProof code and documentation use the [MIT license](LICENSE). The research dataset and upstream feature table retain their providers’ terms. See the [benchmark attribution and reproduction steps](#bearing-research-benchmark) for the sources behind the derived indicators in docs/benchmark.json.

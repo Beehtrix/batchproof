@@ -7,10 +7,10 @@ import {
   predict,
   fitBearing,
   evaluateBearing,
-} from "./docs/bearing.mjs";
+} from "../docs/bearing.mjs";
 
 const { folds, summary } = JSON.parse(
-  readFileSync(new URL("./docs/benchmark.json", import.meta.url)),
+  readFileSync(new URL("../docs/benchmark.json", import.meta.url)),
 );
 test("future snapshots cannot change the earlier bearing features", () => {
   const input = Array.from({ length: 16 }, (_, i) => [i + 1, 17 - i]);

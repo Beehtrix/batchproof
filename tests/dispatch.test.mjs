@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demo, solve } from "./docs/solver.mjs";
-import { instructions } from "./docs/dispatch.mjs";
+import { demo, solve } from "../docs/solver.mjs";
+import { instructions } from "../docs/dispatch.mjs";
 test("dispatch reconciles every machine move and interrupted job", () => {
   const plan = solve(demo, { machine: 0, start: 30, duration: 120 });
   const tasks = instructions(plan);

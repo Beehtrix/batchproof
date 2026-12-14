@@ -1,2 +1,11 @@
 /.batchproof-feed.json
 /.batchproof-feed.json.tmp
+node_modules/
+.env
+.env.*
+!.env.example
+coverage/
+test-results/
+*.log
+.DS_Store
+/xjtu_features.csv
