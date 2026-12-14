@@ -36,6 +36,30 @@ The public app computes in a browser worker. Edits live in memory until reset or
 
 Try **Challenge** to practice three dispatch decisions. Each round runs the demo through all three scheduling policies and assigns illustrative costs to lateness and machine moves. Choose a plan to reveal the arithmetic and the lowest-cost option. This exercise runs separately from your order book.
 
+### One worked example
+
+Two orders, one priority customer. The model compares each order's ready time with its due time ([`metrics` in `docs/solver.mjs`](docs/solver.mjs)):
+
+| Order | Weight | Due | Ready | Delay | Minutes late | Weighted delay |
+|---|---|---|---|---|---|---|
+| Atlas Coffee | 1 | 100 | 105 | 5 | 5 | 5 |
+| Field Notes | 2 | 140 | 145 | 5 | 5 | 10 |
+
+Late orders: 2. Total minutes late: 5 + 5 = 10. Weighted delay: 5×1 + 5×2 = 15.
+
+A second plan sends Atlas Coffee on time and Field Notes later:
+
+| Order | Weight | Due | Ready | Delay | Minutes late | Weighted delay |
+|---|---|---|---|---|---|---|
+| Atlas Coffee | 1 | 100 | 98 | 0 | 0 | 0 |
+| Field Notes | 2 | 140 | 160 | 20 | 20 | 40 |
+
+Late orders: 1, down from 2. Total minutes late: 20, up from 10. Weighted delay: 40, up from 15.
+
+That is why "more orders on time" and "less delay" are separate goals: one late priority order can weigh more than two late small ones. Priority delay sorts by weighted delay first, most on time sorts by the late count first.
+
+**Repair buffer.** The buffer is the downtime an order can still absorb with the queues fixed. Atlas Coffee above has 5 minutes of buffer, because one more minute of repair makes it late. A zero buffer means one minute makes that order late, so a zero-buffer order is the one to watch when repair overruns.
+
 All goals start with the same pre-outage plan. **Priority delay** minimizes weighted minutes late. **Most on time** minimizes missed deadlines first, so an individual order may wait longer. **Keep machines** keeps every operation on its assigned machine and allows resequencing. In the simulated demo, switching from priority delay to most on time increases on-time orders from four to seven and increases total delay from 55 to 155 minutes. Use the scenario library to compare your own trade-offs.
 
 Open **Dispatch** to review the recovery plan by machine. Filter to changed operations or machine moves, trace a job on the timeline, or print the filtered queues. Interrupted operations include their pause and resume times. The listed processing minutes exclude downtime.
