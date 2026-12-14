@@ -43,7 +43,7 @@ function fit(recent) {
  * The anomaly cutoff and forecast gates are transparent monitoring heuristics.
  */
 export function assessTrend(samples, limit) {
-  if (!Number.isFinite(limit) || limit <= 0)
+  if (limit !== undefined && (!Number.isFinite(limit) || limit <= 0))
     throw Error("Provide a positive vibration limit.");
   if (!Array.isArray(samples)) throw Error("Provide a vibration history.");
 
@@ -74,7 +74,9 @@ export function assessTrend(samples, limit) {
   };
   // Two consecutive limit readings warrant review even during warm-up.
   const breached =
-    count >= 2 && samples.slice(-2).every((s) => s.vibration >= limit);
+    limit !== undefined &&
+    count >= 2 &&
+    samples.slice(-2).every((s) => s.vibration >= limit);
   if (breached) {
     result.status = "limit";
     result.minutes = 0;
@@ -99,6 +101,7 @@ export function assessTrend(samples, limit) {
   result.status = result.anomaly ? "elevated" : "stable";
   const gain = slope * span;
   if (
+    limit === undefined ||
     !result.anomaly ||
     agreement < 0.8 ||
     gain < Math.max(margin, 4 * residual) ||

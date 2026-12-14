@@ -58,7 +58,11 @@ async function verifyMaintenance(page, url) {
         vibration,
       });
     }
-    await page.selectOption("#inputSource", "live");
+    await click("#studioTab");
+    await page.waitForSelector("#conditionAlerts button");
+    assert.match(await text("#conditionAlerts"), /Elevated vibration/);
+    await click("#conditionAlerts button");
+    assert.equal(await page.inputValue("#inputSource"), "live");
     await page.fill("#vLimit", "3.8");
     await page.waitForFunction(
       () => document.querySelector("#eta").textContent === "20 min",
@@ -67,6 +71,7 @@ async function verifyMaintenance(page, url) {
     await page.waitForSelector(".windowRow");
     await post({ observedAt: Date.now(), quality: "uncertain" });
     await page.waitForSelector(".windowRow", { state: "detached" });
+    assert.equal(await page.locator("#conditionAlerts button").count(), 0);
     assert.equal(await page.isDisabled("#rank"), true);
   }
   await click("#labView");

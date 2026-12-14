@@ -274,3 +274,9 @@
     grid-area: auto;
   }
 }
+#conditionAlerts .panel {
+  background: #fff4e5;
+  border-color: #f1d7ab;
+  color: #713914;
+  justify-content: space-between;
+}

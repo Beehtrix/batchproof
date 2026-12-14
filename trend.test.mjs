@@ -4,6 +4,11 @@ import { assessTrend } from "./docs/trend.mjs";
 
 const baseline = [1, 1.02, 0.98, 1, 1.01, 1, 0.99, 1];
 const ramp = [1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8];
+test("an unconfigured machine can flag drift without inventing a service limit", () => {
+  const result = assessTrend(history([...baseline, ...ramp]));
+  assert.equal(result.status, "elevated");
+  assert.equal(result.minutes, null);
+});
 function history(values, seconds = 60) {
   return values.map((vibration, i) => ({
     observedAt: i * seconds * 1000,
