@@ -6,6 +6,10 @@ A scheduling and disruption recovery workbench for small print shops. When a pre
 
 [Open the live planner](https://surajsanap.github.io/batchproof/) · [Merged milestones](https://github.com/SurajSanap/batchproof/pulls?q=is%3Apr+is%3Amerged)
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/b521af49-221b-4a6e-bc4a-0ed964a53735" />
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c480551e-f646-41d1-ba40-c1085f8acca9" />
+
 ## Get started
 
 Use Node.js 22 or later. The planner runs locally without API keys or a database.
