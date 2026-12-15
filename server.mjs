@@ -15,6 +15,9 @@ const files = new Map([
   ["/", "index.html"],
   ...[
     "app.mjs",
+    "home.mjs",
+    "factory.mjs",
+    "home.css",
     "solver.mjs",
     "worker.mjs",
     "style.css",
