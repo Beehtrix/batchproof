@@ -333,6 +333,13 @@ mark {
 footer {
   padding-bottom: 32px;
 }
+footer .support {
+  margin-top: 10px;
+}
+footer .support a {
+  color: var(--green);
+  text-underline-offset: 3px;
+}
 dialog {
   width: min(960px, 96%);
   padding: 0;
