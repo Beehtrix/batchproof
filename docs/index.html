@@ -8,13 +8,21 @@
     <link rel="stylesheet" href="studio.css" />
     <link rel="stylesheet" href="maintenance.css" />
     <link rel="stylesheet" href="lab.css" />
+    <link rel="stylesheet" href="home.css" />
   </head>
   <body>
+    <div id="boot" role="status">
+      <strong><i></i>BatchProof</strong>
+      <div class="loader"></div>
+      <p>Preparing your shift…</p>
+      <a href="">Reload workspace</a>
+    </div>
     <header>
       <div class="wrap flex">
         <strong><i></i>BatchProof</strong>
         <nav aria-label="Workspace">
-          <button id="studioTab" aria-pressed="true">Studio</button
+          <button id="homeTab" aria-pressed="true">Home</button>
+          <button id="studioTab" aria-pressed="false">Studio</button
           ><button id="dispatchTab" aria-pressed="false" disabled>
             Dispatch
           </button>
@@ -23,11 +31,50 @@
           </button>
           <button id="challengeTab" aria-haspopup="dialog">Challenge</button>
         </nav>
-        <button id="reset">Reset demo</button
-        ><a href="https://github.com/SurajSanap/batchproof">GitHub</a>
+        <button id="helpTab" aria-haspopup="dialog">Help</button>
+        <button id="reset">Reset demo</button>
       </div>
     </header>
-    <main class="wrap">
+    <section class="wrap" id="home" aria-labelledby="homeHeading">
+      <div class="overview">
+        <div class="summary">
+          <small id="homeSource"></small>
+          <h1 id="homeHeading">Shift overview</h1>
+          <p id="shiftInfo"></p>
+          <div class="flex">
+            <button class="primary" id="launch">Open studio</button>
+            <button id="plans">Scenarios</button>
+          </div>
+        </div>
+        <div id="factory" aria-hidden="true"></div>
+      </div>
+      <div class="figures" id="figures"></div>
+      <section class="panel" id="schedule">
+        <div class="flex chartHead">
+          <h2>Production timeline</h2>
+          <div class="switch" role="group" aria-label="Schedule to inspect">
+            <button data-preview="baseline">Original</button>
+            <button data-preview="disrupted">Disrupted</button>
+            <button data-preview="recovery">Recovery</button>
+          </div>
+        </div>
+        <div
+          id="preview"
+          tabindex="0"
+          role="region"
+          aria-label="Machine schedule"
+        ></div>
+        <div class="flex trace">
+          <p id="operationInfo" aria-live="polite"></p>
+          <button id="traceOrder">Trace in studio</button>
+        </div>
+      </section>
+      <div class="flex homeFoot">
+        <button id="guide">Explore the help center</button>
+        <a href="https://github.com/SurajSanap/batchproof">GitHub ↗</a>
+      </div>
+    </section>
+    <main class="wrap" hidden>
       <div class="flex title">
         <div>
           <small id="source">DEMO SHOP / SHIFT 01</small>
@@ -202,6 +249,11 @@
       <footer>
         Plans are simulated locally. Priority orders carry twice the delay cost.
         All times use a 24-hour clock.
+        <p class="support">
+          Support BatchProof on
+          <a href="https://github.com/sponsors/SurajSanap">GitHub Sponsors</a>
+          or <a href="https://ko-fi.com/surajsanap17581">Ko-fi</a>.
+        </p>
       </footer>
     </main>
     <section id="dispatch" class="wrap" hidden>
@@ -428,6 +480,26 @@
         <b id="score"></b
         ><button class="primary" id="next" disabled>Next round</button>
       </div>
+    </dialog>
+    <dialog id="helpCenter" aria-labelledby="helpTitle">
+      <div class="flex">
+        <h2 id="helpTitle">Help center</h2>
+        <button id="closeHelp">Close</button>
+      </div>
+      <input
+        id="helpQuery"
+        type="search"
+        autofocus
+        aria-label="Search help"
+        placeholder="Search orders, downtime, exports…"
+      />
+      <div id="answers"></div>
+      <p id="noHelp" role="status" hidden>
+        No guides match. Try “order” or “repair”.
+      </p>
+      <a href="https://github.com/SurajSanap/batchproof/issues/new/choose"
+        >Report a problem on GitHub ↗</a
+      >
     </dialog>
     <script type="module" src="app.mjs"></script>
   </body>

@@ -4,6 +4,9 @@ const cacheName = "batchproof-shell-v1:" + scope;
 const files = [
   "./",
   "app.mjs",
+  "home.mjs",
+  "factory.mjs",
+  "home.css",
   "challenge.mjs",
   "dispatch.mjs",
   "library.mjs",

@@ -6,6 +6,10 @@ A scheduling and disruption recovery workbench for small print shops. When a pre
 
 [Open the live planner](https://surajsanap.github.io/batchproof/) · [Merged milestones](https://github.com/SurajSanap/batchproof/pulls?q=is%3Apr+is%3Amerged)
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/b521af49-221b-4a6e-bc4a-0ed964a53735" />
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c480551e-f646-41d1-ba40-c1085f8acca9" />
+
 ## Get started
 
 Use Node.js 22 or later. The planner runs locally without API keys or a database.
@@ -26,7 +30,9 @@ Follow the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through
 
 ## Try a recovery
 
-The demo starts with a two-hour Press A outage at 08:30. Switch between Original, Keep queues and Recovery to inspect the impact. Select a colored operation to trace its order. Edit orders to change processing times, deadlines or priorities. Replan after changing downtime. Summary cards and commitments always compare recovery with queue replay.
+Home opens with a two-hour Press A outage at 08:30. Compare Original, Disrupted and Recovery to see how the shift changes. Disrupted keeps the original queues through the stop. Pick a colored operation, then select **Trace in studio** to follow that order. **Help** searches the built-in guides and takes you to the relevant controls, even offline.
+
+In Studio, edit orders to change processing times, deadlines or priorities. Replan after changing downtime. Studio summary cards and commitments always compare recovery with queue replay.
 
 Press Play shift to follow the five machines, or scrub to a specific minute. Select a working machine to trace its order, an offline machine to jump to restart, or an idle machine to find its next job. The schedule tabs also change playback. Normal speed advances ten simulated minutes per second.
 
@@ -168,6 +174,10 @@ The repair buffer gives the extra downtime each on-time order can absorb with as
 Time is integer minutes from shift start. Each order flows through printing, finishing and packing. Parallel machines in a stage are interchangeable. Each machine runs one operation at a time. A breakdown pauses a running operation and it resumes on the same machine. Earlier starts are frozen.
 
 The solver explores different dispatch sequences and machine assignments using bounded beam search. Its default objective prioritizes weighted minutes late, then missed deadlines, reassignment count and makespan. Replaying the original queues supplies a feasible fallback. Results are heuristic. Setup, material availability, staffing and shift breaks are outside this model.
+
+## Support BatchProof
+
+If BatchProof helps you plan a shift, you can support its maintainer, Suraj Sanap, through [GitHub Sponsors](https://github.com/sponsors/SurajSanap) or [Ko-fi](https://ko-fi.com/surajsanap17581). Sponsorship is optional. Bug reports, examples and code contributions are welcome too.
 
 ## License and data attribution
 
